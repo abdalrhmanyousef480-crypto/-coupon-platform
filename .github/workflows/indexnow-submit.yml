@@ -1,0 +1,28 @@
+name: IndexNow full submit
+
+# Manual only: sends every URL in the live sitemap to IndexNow (Bing, Yandex…)
+# once. Day-to-day changes are still sent automatically on admin saves.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit sitemap URLs to IndexNow
+        run: |
+          set -euo pipefail
+          KEY=429794f595bec5295fc9f40e07a22875
+          curl -fsSL https://www.couponsnoor.com/sitemap.xml \
+            | grep -oE '<url>[[:space:]]*<loc>[^<]+' | sed -E 's/.*<loc>//' > urls.txt
+          echo "URLs: $(wc -l < urls.txt)"
+          jq -Rn --arg key "$KEY" '{host:"www.couponsnoor.com", key:$key,
+            keyLocation:("https://www.couponsnoor.com/" + $key + ".txt"),
+            urlList:[inputs | select(length>0)]}' < urls.txt > body.json
+          code=$(curl -s -o resp.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' --data @body.json)
+          echo "IndexNow status: $code"; cat resp.txt || true
+          [ "$code" = "200" ] || [ "$code" = "202" ]
