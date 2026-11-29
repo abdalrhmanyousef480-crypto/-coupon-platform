@@ -68,6 +68,21 @@ function clean(text: string): string {
   return text.trim().replace(/\s+/g, " ");
 }
 
+// Bing Webmaster Tools flags store/coupon meta descriptions under ~120 chars
+// as "too short". Pad short Arabic snippets with a neutral usage line (no new
+// claims, no code — the code stays dynamic in the prefix) and cut at a word.
+const SHORT_DESC_MIN = 120;
+const DESC_MAX = 155;
+const DESC_TAIL = "تحقق من الشروط وطريقة الاستخدام على كوبون نور قبل إتمام الطلب.";
+function padArabicDescription(text: string): string {
+  const base = clean(text);
+  if (!base || base.length >= SHORT_DESC_MIN) return base;
+  const joined = `${/[.!؟?،:؛]$/.test(base) ? base : `${base}.`} ${DESC_TAIL}`;
+  if (joined.length <= DESC_MAX) return joined;
+  const cut = joined.slice(0, DESC_MAX);
+  return cut.slice(0, Math.max(cut.lastIndexOf(" "), base.length)).trim();
+}
+
 // ------------------------------------------------------------
 // السنة الحالية — مصدر واحد فقط، تُقرأ وقت توليد الـ metadata (مو
 // وقت build)، فتنتقل تلقائيًا 2026→2027→... بدون أي تعديل يدوي
@@ -406,7 +421,7 @@ export function storeMetadata(store: Store, locale: Locale, opts: { mainCode?: s
       })()
     : (store.seoTitle ? clean(store.seoTitle) : defaultStoreTitle(store, locale));
   const description = locale === "ar"
-    ? (store.seoDescriptionAr ? clean(store.seoDescriptionAr) : defaultStoreDescription(store, locale, opts.mainCode))
+    ? padArabicDescription(store.seoDescriptionAr ? clean(store.seoDescriptionAr) : defaultStoreDescription(store, locale, opts.mainCode))
     : (store.seoDescription ? clean(store.seoDescription) : defaultStoreDescription(store, locale));
   return buildMetadata({
     title, description, path: `/store/${store.slug}`, canonicalUrl: store.canonicalUrl, locale,
@@ -430,7 +445,7 @@ export function couponMetadata(coupon: Coupon, store: Store, locale: Locale, pee
       })()
     : (coupon.seoTitle ? clean(coupon.seoTitle) : defaultCouponTitle(coupon, store, locale));
   const description = locale === "ar"
-    ? (() => {
+    ? padArabicDescription((() => {
         const custom = coupon.seoDescriptionAr ? clean(coupon.seoDescriptionAr) : "";
         if (!custom) return defaultCouponDescription(coupon, store, locale);
         // Avoid near-identical store/coupon snippets when a custom coupon
@@ -445,7 +460,7 @@ export function couponMetadata(coupon: Coupon, store: Store, locale: Locale, pee
           return clean(`${lead} ${storeOverview}`).slice(0, 155);
         }
         return custom;
-      })()
+      })())
     : (coupon.seoDescription ? clean(coupon.seoDescription) : defaultCouponDescription(coupon, store, locale));
   return buildMetadata({
     title, description, path: `/store/${store.slug}/coupon/${coupon.slug}`, canonicalUrl: coupon.canonicalUrl, locale,
