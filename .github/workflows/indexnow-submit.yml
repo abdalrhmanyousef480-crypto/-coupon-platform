@@ -17,7 +17,7 @@ jobs:
           set -euo pipefail
           KEY=429794f595bec5295fc9f40e07a22875
           curl -fsSL https://www.couponsnoor.com/sitemap.xml \
-            | grep -oE '<url>[[:space:]]*<loc>[^<]+' | sed -E 's/.*<loc>//' > urls.txt
+            | grep -oE '<loc>[^<]+</loc>' | sed -E 's#</?loc>##g' > urls.txt
           echo "URLs: $(wc -l < urls.txt)"
           jq -Rn --arg key "$KEY" '{host:"www.couponsnoor.com", key:$key,
             keyLocation:("https://www.couponsnoor.com/" + $key + ".txt"),
