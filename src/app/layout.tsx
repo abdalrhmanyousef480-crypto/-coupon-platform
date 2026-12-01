@@ -5,6 +5,7 @@ import "./globals.css";
 import { buildMetadata, websiteJsonLd, organizationJsonLd, GA_MEASUREMENT_ID } from "@/lib/seo";
 import { getSiteSettings } from "@/lib/site-settings";
 import { Toaster } from "sonner";
+import { AnalyticsGuard } from "@/components/AnalyticsGuard";
 import { NavProgress } from "@/components/public/NavProgress";
 
 // adjustFontFallback: false — تعطيل خط next/font المحلي التلقائي (Arial على ويندوز).
@@ -70,10 +71,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
+            try {
+              var isAdmin = location.pathname.indexOf('/admin') === 0;
+              if (isAdmin) localStorage.setItem('cn_internal', '1');
+              window['ga-disable-${GA_MEASUREMENT_ID}'] = isAdmin || localStorage.getItem('cn_internal') === '1';
+            } catch (e) {}
             gtag('js', new Date());
             gtag('config', '${GA_MEASUREMENT_ID}');
           `}
         </Script>
+        <AnalyticsGuard />
         <NavProgress />
         {children}
         <Toaster position="bottom-center" richColors />

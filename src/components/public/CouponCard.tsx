@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ExternalLink, ShieldCheck, Clock, Copy, ArrowLeft } from "lucide-react";
 import { cn, copyToClipboard, expiryLabel, isExpiringSoon } from "@/lib/utils";
 import { trackCouponClick } from "@/lib/actions";
+import { trackEvent } from "@/lib/analytics";
 import { getTranslator } from "@/lib/i18n";
 import { StoreLogo } from "@/components/ui/StoreLogo";
 import { CouponCode } from "@/components/public/CouponCode";
@@ -71,6 +72,7 @@ export function CouponCard({ coupon, store, locale, showStore = true, className,
     if (!coupon.code || phase !== "copy") return;
     const success = await copyToClipboard(coupon.code.trim());
     if (success) {
+      trackEvent("copy_coupon_code", { store_name: store.name, coupon_code: coupon.code.trim() });
       toast.success(t("coupon.codeCopiedToast"), { duration: 2000 });
       setPhase("store");
     } else {
@@ -80,6 +82,7 @@ export function CouponCard({ coupon, store, locale, showStore = true, className,
 
   async function handleUse() {
     trackCouponClick(coupon.id).catch(() => {});
+    trackEvent("go_to_store", { store_name: store.name });
     window.open(coupon.affiliateUrl || coupon.storeUrl, "_blank", "noopener,noreferrer");
   }
 

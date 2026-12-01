@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Check, Copy, ArrowUpLeft } from "lucide-react";
 import { copyToClipboard } from "@/lib/utils";
 import { trackCouponClick } from "@/lib/actions";
+import { trackEvent } from "@/lib/analytics";
 
 interface HubCodeActionsProps {
   couponId: string;
@@ -54,6 +55,7 @@ export function HubCodeActions({ couponId, code, storeName, href }: HubCodeActio
     if (!trimmed) return;
     const ok = await copyToClipboard(trimmed);
     if (ok) {
+      trackEvent("copy_coupon_code", { store_name: storeName, coupon_code: trimmed });
       toast.success(`تم نسخ الكود ${trimmed}`, { duration: 2000 });
       setCopied(true);
     } else {
@@ -90,7 +92,7 @@ export function HubCodeActions({ couponId, code, storeName, href }: HubCodeActio
           href={href}
           target="_blank"
           rel="nofollow sponsored noopener noreferrer"
-          onClick={() => { trackCouponClick(couponId).catch(() => {}); }}
+          onClick={() => { trackCouponClick(couponId).catch(() => {}); trackEvent("go_to_store", { store_name: storeName }); }}
           className="flex h-[52px] items-center justify-center gap-2 rounded-md border-[1.5px] border-primary text-[15px] font-extrabold text-primary transition-colors hover:bg-surface-alt"
         >
           الذهاب إلى متجر {storeName} <ArrowUpLeft className="h-4 w-4" aria-hidden="true" />
