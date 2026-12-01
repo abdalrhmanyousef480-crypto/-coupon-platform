@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ArrowUpLeft, Check, Copy } from "lucide-react";
 import { copyToClipboard } from "@/lib/utils";
 import { trackCouponClick } from "@/lib/actions";
+import { trackEvent } from "@/lib/analytics";
 
 interface StickyCodeBarProps {
   couponId: string;
@@ -56,6 +57,7 @@ export function StickyCodeBar({ couponId, code, storeName, href, targetId }: Sti
     if (!trimmed) return;
     const ok = await copyToClipboard(trimmed);
     if (ok) {
+      trackEvent("copy_coupon_code", { store_name: storeName, coupon_code: trimmed });
       toast.success(`تم نسخ الكود ${trimmed}`, { duration: 2000 });
       setCopied(true);
     } else {
@@ -89,7 +91,7 @@ export function StickyCodeBar({ couponId, code, storeName, href, targetId }: Sti
           target="_blank"
           rel="nofollow sponsored noopener noreferrer"
           tabIndex={show ? 0 : -1}
-          onClick={() => { trackCouponClick(couponId).catch(() => {}); }}
+          onClick={() => { trackCouponClick(couponId).catch(() => {}); trackEvent("go_to_store", { store_name: storeName }); }}
           className={`flex items-center justify-center gap-1.5 rounded-md bg-accent px-4 text-[14px] font-extrabold text-white transition-colors hover:bg-accent-hover ${trimmed ? "shrink-0" : "flex-1"}`}
         >
           {trimmed ? "روح للمتجر" : `الذهاب إلى متجر ${storeName}`} <ArrowUpLeft className="h-4 w-4" aria-hidden="true" />
