@@ -425,7 +425,9 @@ export function storeMetadata(store: Store, locale: Locale, opts: { mainCode?: s
     : (store.seoDescription ? clean(store.seoDescription) : defaultStoreDescription(store, locale));
   return buildMetadata({
     title, description, path: `/store/${store.slug}`, canonicalUrl: store.canonicalUrl, locale,
-    ogImage: store.ogImage || store.logoUrl,
+    // Never fall back to the raw store logo (indexable Supabase URL): while a code's card image is
+    // still being generated, Google Images would pick the logo for the page. Default site OG instead.
+    ogImage: store.ogImage && !isStoreLogoImage(store.ogImage) ? store.ogImage : undefined,
     // المتجر المنشور يبقى قابلاً للفهرسة حتى لو لم يوجد كوبون نشط حاليًا.
     // عدم توفر الكوبون حالة مؤقتة، بينما صفحة المتجر أصل دائم.
     noindex: store.noindex || !store.isPublished,
@@ -586,7 +588,9 @@ export function offerJsonLd(coupon: Coupon, store: Store, urlOverride?: string, 
     description: clean(coupon.descriptionAr),
     url,
     ...(image ? { image } : {}),
-    seller: { "@type": "Organization", name: store.name, url: store.website, ...(store.logoUrl ? { logo: store.logoUrl } : {}) },
+    // No `logo` here on purpose: a raw store-logo URL in structured data makes Google Images
+    // pick the logo for this page instead of the coupon card (same rule as /images/logo noimageindex).
+    seller: { "@type": "Organization", name: store.name, url: store.website },
     ...(coupon.expiresAt
       ? { priceValidUntil: new Date(coupon.expiresAt).toISOString().slice(0, 10) }
       : {}),
@@ -674,7 +678,7 @@ export function storeInfoJsonLd(store: Store, info: StoreInfo | null, pageUrl: s
     "@id": `${pageUrl}#merchant`,
     name: clean(store.name),
     ...(store.website ? { url: store.website } : {}),
-    ...(store.logoUrl ? { logo: store.logoUrl } : {}),
+    // No `logo`: see Offer.seller above (keeps store logos out of Google Images).
     ...(store.descriptionAr ? { description: clean(store.descriptionAr) } : {}),
     ...(info.products ? { knowsAbout: clean(info.products) } : {}),
     ...(info.returnDays != null

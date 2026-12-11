@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { cn, getAvatarColor } from "@/lib/utils";
 
 interface StoreLogoProps {
@@ -70,19 +69,23 @@ export function StoreLogo({ name, logoUrl, size, className, imgClassName, priori
     );
   }
 
-  // باقي المصادر (قليلة) تبقى بنفس طريقة العرض الأصلية.
+  // باقي المصادر (قليلة): الرابط الخام قابل للفهرسة، ولا نقدر نرسل له noimageindex.
+  // نعرضه كخلفية CSS: جوجل ما يفهرس صور CSS، فما يلتقط الشعار بدل صورة الكود،
+  // ويبقى الشعار ظاهر للزائر. تحته حرف المتجر احتياطًا لو فشل التحميل.
   return (
-    <div className={cn("relative bg-surface-alt overflow-hidden shrink-0", className)}>
-      <Image
-          unoptimized
-        src={logoUrl}
-        alt={name}
-        fill
-        sizes={`${size}px`}
-        priority={priority}
-        fetchPriority={priority ? "high" : undefined}
-        className={cn("object-cover", imgClassName)}
-        onError={() => setFailed(true)}
+    <div
+      role="img"
+      aria-label={name}
+      className={cn("relative overflow-hidden shrink-0 flex items-center justify-center", className)}
+      style={{ backgroundColor: getAvatarColor(name) }}
+    >
+      <span className="font-bold text-white leading-none select-none" style={{ fontSize: size * 0.42 }} aria-hidden="true">
+        {name.trim().charAt(0).toUpperCase()}
+      </span>
+      <div
+        aria-hidden="true"
+        className={cn("absolute inset-0 bg-cover bg-center", imgClassName)}
+        style={{ backgroundImage: `url("${logoUrl.replace(/["\\\n\r]/g, "")}")` }}
       />
     </div>
   );
