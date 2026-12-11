@@ -4,6 +4,8 @@
 // LEAK  = an indexable image that can replace the coupon card in Google Images
 //         (raw store-logo / favicon / optimizer URL in <img>, og:image, twitter:image
 //         or JSON-LD image/logo). Exit code 1 when any is found.
+// BROKEN = the coupon card image URL is not fetchable (non-200, not an image) or is
+//         sent with noindex/none/noimageindex. Exit code 1.
 // NOCARD = the page has no coupon card image (default site OG image only): the card
 //         is still missing, e.g. generation stuck. Reported, does not fail the run.
 
@@ -78,7 +80,32 @@ export function analyzeHtml(html, site = SITE) {
   // og:image is the default site image only => the coupon card is missing.
   const og = found.find((f) => f.where === "og:image");
   const noCard = !og || /\/opengraph-image(\?|$)/.test(toPath(og.url, site)?.path || "");
-  return { leaks, others, noCard };
+  return { leaks, others, noCard, card: noCard || !og ? null : toPath(og.url, site)?.href || null };
+}
+
+// The coupon card is the image we WANT in Google Images: it must be fetchable and indexable.
+export function cardProblems(status, headers) {
+  const problems = [];
+  if (status !== 200) problems.push(`status ${status}`);
+  const type = (headers.get("content-type") || "").toLowerCase();
+  if (!type.startsWith("image/")) problems.push(`content-type "${type || "none"}"`);
+  const robots = (headers.get("x-robots-tag") || "").toLowerCase();
+  if (/(^|[\s,])(none|noindex|noimageindex)([\s,]|$)/.test(robots)) problems.push(`x-robots-tag "${robots}"`);
+  return problems;
+}
+
+async function checkCard(url, cache) {
+  if (cache.has(url)) return cache.get(url);
+  let result;
+  try {
+    const res = await fetch(url, { headers: { "User-Agent": "couponsnoor-image-check/1.0" }, signal: AbortSignal.timeout(20000) });
+    result = cardProblems(res.status, res.headers);
+    await res.body?.cancel();
+  } catch (e) {
+    result = [`fetch failed: ${e.message}`];
+  }
+  cache.set(url, result);
+  return result;
 }
 
 async function getText(url) {
@@ -97,6 +124,8 @@ async function main() {
 
   const leaks = [];
   const noCard = [];
+  const broken = [];
+  const cardCache = new Map();
   const others = new Map();
   let failed = 0;
   let i = 0;
@@ -108,6 +137,10 @@ async function main() {
         r.leaks.forEach((l) => leaks.push({ page: url, ...l }));
         r.others.forEach((o) => others.set(o.url, (others.get(o.url) || 0) + 1));
         if (r.noCard) noCard.push(url);
+        if (r.card) {
+          const problems = await checkCard(r.card, cardCache);
+          if (problems.length) broken.push({ page: url, card: r.card, problems });
+        }
       } catch (e) {
         failed++;
         console.log(`  skip: ${e.message}`);
@@ -120,10 +153,12 @@ async function main() {
   leaks.forEach((l) => console.log(`  ${l.page}  [${l.where}]  ${l.url}`));
   console.log(`\nNOCARD (${noCard.length}) pages without a coupon card image:`);
   noCard.forEach((u) => console.log(`  ${u}`));
+  console.log(`\nBROKEN (${broken.length}) coupon card images that Google cannot fetch/index:`);
+  broken.forEach((b) => console.log(`  ${b.page}  ${b.card}  -> ${b.problems.join("; ")}`));
   console.log(`\nOTHER images seen (review once, ${others.size} distinct):`);
   [...others.entries()].slice(0, 30).forEach(([u, n]) => console.log(`  x${n}  ${u}`));
   if (failed) console.log(`\n${failed} pages could not be fetched`);
-  process.exit(leaks.length ? 1 : 0);
+  process.exit(leaks.length || broken.length ? 1 : 0);
 }
 
 import { fileURLToPath } from "node:url";
