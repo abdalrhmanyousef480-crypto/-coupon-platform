@@ -1,0 +1,129 @@
+// Checks that every store page exposes only images we want Google Images to pick.
+// Run: node scripts/check-image-leaks.mjs [siteUrl] [maxPages]
+//
+// LEAK  = an indexable image that can replace the coupon card in Google Images
+//         (raw store-logo / favicon / optimizer URL in <img>, og:image, twitter:image
+//         or JSON-LD image/logo). Exit code 1 when any is found.
+// NOCARD = the page has no coupon card image (default site OG image only): the card
+//         is still missing, e.g. generation stuck. Reported, does not fail the run.
+
+const SITE = (process.argv[2] || process.env.SITE_URL || "https://www.couponsnoor.com").replace(/\/$/, "");
+const MAX_PAGES = Number(process.argv[3] || process.env.MAX_PAGES || 400);
+
+// Allowed image URL shapes (path only, same host or relative).
+const OK_PATHS = [
+  /^\/images\/coupons\//, // generated coupon cards
+  /^\/images\/logo(\?|$)/, // logo proxy (X-Robots-Tag: noimageindex)
+  /^\/api\/store-logo\//, // official logo route (X-Robots-Tag: noimageindex)
+  /^\/opengraph-image/, // default site OG image
+  /^\/icon(\?|$)/,
+  /^\/_next\/static\//,
+];
+
+const BAD_HINTS = [
+  /\/storage\/v1\/object\/public\/store-logos\//,
+  /google\.com\/s2\/favicons/,
+  /\/_next\/image\?/,
+];
+
+export function toPath(url, site = SITE) {
+  try {
+    const u = new URL(url, site + "/");
+    const sameHost = u.origin === new URL(site).origin;
+    return { sameHost, path: u.pathname + u.search, href: u.href };
+  } catch {
+    return null;
+  }
+}
+
+export function classify(url, site = SITE) {
+  if (!url || url.startsWith("data:")) return "ok";
+  const p = toPath(url, site);
+  if (!p) return "ok";
+  if (BAD_HINTS.some((r) => r.test(p.href))) return "leak";
+  if (p.sameHost && OK_PATHS.some((r) => r.test(p.path))) return "ok";
+  // Anything else on our host or elsewhere is an image Google may pick: report it.
+  return "other";
+}
+
+function collectJsonLdImages(node, out) {
+  if (Array.isArray(node)) return node.forEach((n) => collectJsonLdImages(n, out));
+  if (!node || typeof node !== "object") return;
+  for (const [k, v] of Object.entries(node)) {
+    if ((k === "image" || k === "logo" || k === "thumbnailUrl" || k === "contentUrl") && typeof v === "string") out.push(v);
+    else if ((k === "image" || k === "logo") && Array.isArray(v)) v.forEach((x) => typeof x === "string" && out.push(x));
+    else collectJsonLdImages(v, out);
+  }
+}
+
+export function analyzeHtml(html, site = SITE) {
+  const found = [];
+  for (const m of html.matchAll(/<img\b[^>]*?\ssrc=["']([^"']+)["']/gi)) found.push({ where: "img", url: m[1].replace(/&amp;/g, "&") });
+  for (const m of html.matchAll(/<meta\b[^>]*?(?:property|name)=["'](og:image|twitter:image)["'][^>]*?content=["']([^"']+)["']/gi))
+    found.push({ where: m[1], url: m[2].replace(/&amp;/g, "&") });
+  for (const m of html.matchAll(/<meta\b[^>]*?content=["']([^"']+)["'][^>]*?(?:property|name)=["'](og:image|twitter:image)["']/gi))
+    found.push({ where: m[2], url: m[1].replace(/&amp;/g, "&") });
+  for (const m of html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      const imgs = [];
+      collectJsonLdImages(JSON.parse(m[1]), imgs);
+      imgs.forEach((url) => found.push({ where: "json-ld", url }));
+    } catch {
+      /* ignore invalid JSON-LD here; another audit covers it */
+    }
+  }
+  const leaks = found.filter((f) => classify(f.url, site) === "leak");
+  const others = found.filter((f) => classify(f.url, site) === "other");
+  // og:image is the default site image only => the coupon card is missing.
+  const og = found.find((f) => f.where === "og:image");
+  const noCard = !og || /\/opengraph-image(\?|$)/.test(toPath(og.url, site)?.path || "");
+  return { leaks, others, noCard };
+}
+
+async function getText(url) {
+  const res = await fetch(url, { headers: { "User-Agent": "couponsnoor-image-check/1.0" }, signal: AbortSignal.timeout(20000) });
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  return res.text();
+}
+
+async function main() {
+  const xml = await getText(`${SITE}/sitemap.xml`);
+  const urls = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
+  const pages = urls
+    .filter((u) => /\/store\/[^/]+(\/coupon\/[^/]+)?\/?$/.test(new URL(u).pathname))
+    .slice(0, MAX_PAGES);
+  console.log(`checking ${pages.length} store/coupon pages on ${SITE}`);
+
+  const leaks = [];
+  const noCard = [];
+  const others = new Map();
+  let failed = 0;
+  let i = 0;
+  async function worker() {
+    while (i < pages.length) {
+      const url = pages[i++];
+      try {
+        const r = analyzeHtml(await getText(url));
+        r.leaks.forEach((l) => leaks.push({ page: url, ...l }));
+        r.others.forEach((o) => others.set(o.url, (others.get(o.url) || 0) + 1));
+        if (r.noCard) noCard.push(url);
+      } catch (e) {
+        failed++;
+        console.log(`  skip: ${e.message}`);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: 5 }, worker));
+
+  console.log(`\nLEAK (${leaks.length}):`);
+  leaks.forEach((l) => console.log(`  ${l.page}  [${l.where}]  ${l.url}`));
+  console.log(`\nNOCARD (${noCard.length}) pages without a coupon card image:`);
+  noCard.forEach((u) => console.log(`  ${u}`));
+  console.log(`\nOTHER images seen (review once, ${others.size} distinct):`);
+  [...others.entries()].slice(0, 30).forEach(([u, n]) => console.log(`  x${n}  ${u}`));
+  if (failed) console.log(`\n${failed} pages could not be fetched`);
+  process.exit(leaks.length ? 1 : 0);
+}
+
+import { fileURLToPath } from "node:url";
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();
