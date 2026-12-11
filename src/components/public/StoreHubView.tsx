@@ -69,6 +69,14 @@ function merchantSite(website: string): { url: string; host: string } | null {
   return null;
 }
 
+/** The code-proof screenshot is a second image on the page: serve it through the
+ *  noimageindex proxy so Google Images keeps the coupon card as the page image. */
+function proofImageSrc(url: string): string {
+  return /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/store-logos\//.test(url)
+    ? `/images/logo?w=840&src=${encodeURIComponent(url)}`
+    : url;
+}
+
 /** Ordered images of the hub: every existing image keeps its own URL. */
 export function hubImages(store: Store, coupons: Coupon[], hubCouponSlug: string | null) {
   const active = coupons.filter((c) => !isExpired(c.expiresAt));
@@ -282,7 +290,7 @@ export function StoreHubView({
                   جرّبنا {isCode(primary) ? <>كود <span dir="ltr" className="font-code font-bold text-primary">{primary.code}</span></> : "العرض"} على متجر {brand} بتاريخ {formatDate(primary.proofCheckedAt, locale)}، وانطبق الخصم في السلة كما في الصورة.
                 </p>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={primary.proofImageUrl} alt={`سكرين شوت تجربة كود خصم ${brand} في سلة المتجر`} loading="lazy" decoding="async"
+                <img src={proofImageSrc(primary.proofImageUrl)} alt={`سكرين شوت تجربة كود خصم ${brand} في سلة المتجر`} loading="lazy" decoding="async"
                   className="mt-3 h-auto max-h-[560px] w-full rounded-md border border-border object-contain" />
               </section>
             )}

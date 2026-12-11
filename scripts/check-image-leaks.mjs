@@ -14,6 +14,7 @@ const MAX_PAGES = Number(process.argv[3] || process.env.MAX_PAGES || 400);
 const OK_PATHS = [
   /^\/images\/coupons\//, // generated coupon cards
   /^\/images\/logo(\?|$)/, // logo proxy (X-Robots-Tag: noimageindex)
+  /^\/store\/[^/]+(\/coupon\/[^/]+)?\/card-image(\?|$)/, // historical card images (kept by design, 301 to the current card)
   /^\/api\/store-logo\//, // official logo route (X-Robots-Tag: noimageindex)
   /^\/opengraph-image/, // default site OG image
   /^\/icon(\?|$)/,

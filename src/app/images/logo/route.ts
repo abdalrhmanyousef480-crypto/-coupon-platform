@@ -5,7 +5,8 @@
 import sharp from "sharp";
 
 const ALLOWED_PREFIX = /^(?:https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/store-logos\/|https:\/\/www\.google\.com\/s2\/favicons\?)/;
-const WIDTHS = [64, 96, 128, 192, 256];
+// 512/840 serve the code-proof screenshots (displayed up to 420px wide, 2x for retina).
+const WIDTHS = [64, 96, 128, 192, 256, 512, 840];
 
 const NOT_FOUND = () =>
   new Response(null, { status: 404, headers: { "Cache-Control": "public, max-age=300", "X-Robots-Tag": "noindex, noimageindex" } });
