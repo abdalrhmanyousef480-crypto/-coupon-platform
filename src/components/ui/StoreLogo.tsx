@@ -10,9 +10,13 @@ interface StoreLogoProps {
   className?: string;
   imgClassName?: string;
   priority?: boolean;
+  /** Draw the logo as a CSS background instead of an <img>. Google does not index CSS
+   *  images, so on store/coupon pages the logo can never be picked as the page image
+   *  in place of the coupon card (noimageindex alone was not enough for thumbnails). */
+  cssOnly?: boolean;
 }
 
-export function StoreLogo({ name, logoUrl, size, className, imgClassName, priority }: StoreLogoProps) {
+export function StoreLogo({ name, logoUrl, size, className, imgClassName, priority, cssOnly }: StoreLogoProps) {
   const [failed, setFailed] = useState(!logoUrl);
 
   if (failed) {
@@ -29,6 +33,21 @@ export function StoreLogo({ name, logoUrl, size, className, imgClassName, priori
           {name.trim().charAt(0).toUpperCase()}
         </span>
         <span className="sr-only">{name}</span>
+      </div>
+    );
+  }
+
+  if (cssOnly) {
+    const official = logoUrl.startsWith("/api/store-logo/");
+    const viaProxy = /^(?:https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/store-logos\/|https:\/\/www\.google\.com\/s2\/favicons\?)/.test(logoUrl);
+    const src = viaProxy ? `/images/logo?w=${Math.min(256, Math.round(size * 3))}&src=${encodeURIComponent(logoUrl)}` : logoUrl;
+    return (
+      <div role="img" aria-label={name} className={cn("relative bg-surface-alt overflow-hidden shrink-0", className)}>
+        <div
+          aria-hidden="true"
+          className={cn("absolute bg-center bg-no-repeat", official ? "inset-1.5 bg-contain" : "inset-0 bg-cover", imgClassName)}
+          style={{ backgroundImage: `url("${src.replace(/["\\\n\r]/g, "")}")` }}
+        />
       </div>
     );
   }

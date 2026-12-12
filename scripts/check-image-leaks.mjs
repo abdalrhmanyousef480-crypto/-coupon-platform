@@ -1,7 +1,7 @@
 // Checks that every store page exposes only images we want Google Images to pick.
 // Run: node scripts/check-image-leaks.mjs [siteUrl] [maxPages]
 //
-// LEAK  = an indexable image that can replace the coupon card in Google Images
+// LEAK  = a logo <img> (should be a CSS background) or an indexable image that can replace the coupon card in Google Images
 //         (raw store-logo / favicon / optimizer URL in <img>, og:image, twitter:image
 //         or JSON-LD image/logo). Exit code 1 when any is found.
 // BROKEN = the coupon card image URL is not fetchable (non-200, not an image) or is
@@ -75,7 +75,12 @@ export function analyzeHtml(html, site = SITE) {
       /* ignore invalid JSON-LD here; another audit covers it */
     }
   }
-  const leaks = found.filter((f) => classify(f.url, site) === "leak");
+  // Store/coupon pages draw logos as CSS backgrounds. A logo <img> (logo proxy up to
+  // 256px, or the official logo route) is a second image Google could pick for the page.
+  const isLogoImg = (f) =>
+    f.where === "img" &&
+    (/\/api\/store-logo\//.test(f.url) || (/\/images\/logo\?/.test(f.url) && Number(/[?&]w=(\d+)/.exec(f.url)?.[1] || 0) < 512));
+  const leaks = found.filter((f) => classify(f.url, site) === "leak" || isLogoImg(f));
   const others = found.filter((f) => classify(f.url, site) === "other");
   // og:image is the default site image only => the coupon card is missing.
   const og = found.find((f) => f.where === "og:image");
