@@ -20,13 +20,15 @@ type Locale = "ar" | "en";
 // يفتح أي كارت عادي بالضغط عليه، بس بدون الجلب المسبق التلقائي بالخلفية.
 /* ---------------- StoreCard ---------------- */
 export function StoreCard({
-  store, couponCount, t, className, priority,
+  store, couponCount, t, className, priority, cssLogo,
 }: {
   store: { slug: string; name: string; logoUrl: string; hubCouponSlug?: string | null };
   couponCount: number;
   t: (key: string) => string;
   className?: string;
   priority?: boolean;
+  /** Logo as CSS background (not indexable as an image): use on store/coupon pages. */
+  cssLogo?: boolean;
 }) {
   return (
     <Link href={storeHubPath(store)} prefetch={false} className={cn("card card-hover group flex flex-col items-center gap-3 p-5 text-center", className)}>
@@ -35,6 +37,7 @@ export function StoreCard({
         logoUrl={store.logoUrl}
         size={44}
         priority={priority}
+        cssOnly={cssLogo}
         className="w-16 h-16 rounded-md ring-1 ring-border transition-transform duration-300 group-hover:scale-105"
       />
       <div className="font-bold text-sm text-primary">{store.name}</div>

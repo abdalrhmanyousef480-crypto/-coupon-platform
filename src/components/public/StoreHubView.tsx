@@ -192,7 +192,7 @@ export function StoreHubView({
             </div>
             <div className="mt-2 flex items-start gap-4 md:gap-5">
               <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-lg bg-surface p-2 md:h-24 md:w-24">
-                <StoreLogo name={store.name} logoUrl={store.logoUrl} size={64} priority className="h-full w-full rounded-md" />
+                <StoreLogo name={store.name} logoUrl={store.logoUrl} size={64} cssOnly className="h-full w-full rounded-md" />
               </div>
               <div className="min-w-0">
                 <h1 className="text-[26px] font-extrabold leading-tight text-white md:text-[40px]">
@@ -378,7 +378,7 @@ export function StoreHubView({
               <h2 id="related-stores" className="mb-3 text-xl font-extrabold text-primary md:text-2xl">متاجر مشابهة</h2>
               <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
                 {relatedStores.map((s) => (
-                  <StoreCard key={s.id} store={s} couponCount={s._count.coupons} t={t} />
+                  <StoreCard key={s.id} store={s} couponCount={s._count.coupons} t={t} cssLogo />
                 ))}
               </div>
             </section>
