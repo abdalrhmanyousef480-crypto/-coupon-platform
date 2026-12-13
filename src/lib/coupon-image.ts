@@ -27,11 +27,19 @@ const safeSlug = (v: string) => v.toLowerCase().normalize("NFKD").replace(/[^a-z
  *   any other code              → max-discount-code--a1b2c3.webp (coupon id)
  * Older code-named files (max-discount-code-qy7.webp) stay served unchanged.
  */
-export function generatedCouponImageFile(storeSlug: string, opts: { main: boolean; couponId: string }): string {
+export function generatedCouponImageFile(storeSlug: string, opts: { main: boolean; couponId: string; version?: number }): string {
   const storePart = safeSlug(storeSlug) || "store";
-  if (opts.main) return `${storePart}-discount-code.webp`;
+  // Admin «رابط صورة جديد»: the main file gets a version (-discount-code--v2.webp, up to 3 digits, so it can
+  // never be confused with the 6-character coupon id suffix). Version 1 is the plain name.
+  if (opts.main) return opts.version && opts.version > 1 ? `${storePart}-discount-code--v${opts.version}.webp` : `${storePart}-discount-code.webp`;
   const id = opts.couponId.toLowerCase().replace(/[^a-z0-9]/g, "").slice(-6) || "code";
   return `${storePart}-discount-code--${id}.webp`;
+}
+
+/** 1 for the plain name, N for `<store>-discount-code--vN.webp`. */
+export function generatedImageVersion(path: string | null | undefined): number {
+  const m = path?.match(/-discount-code--v(\d{1,3})\.webp$/);
+  return m ? Number(m[1]) : 1;
 }
 
 /** Stable (overwritten-in-place) names get a short cache; old code-named files a year. */
