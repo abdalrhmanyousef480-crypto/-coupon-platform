@@ -19,6 +19,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { notifyIndexNow } from "@/lib/indexnow";
+import { refreshStoreImageNow } from "@/lib/generate-coupon-image";
 import { storeSchema, type StoreInput, newStoreWithCodeSchema, type NewStoreWithCodeInput } from "@/lib/validations";
 import { storeCategoriesCreate, storeCategoriesSync, revalidateCategoriesForStore } from "@/lib/store-categories";
 
@@ -297,4 +298,27 @@ export async function updateStoreInfo(id: string, data: unknown): Promise<Action
   revalidatePath(`/store/${store.slug}`);
   revalidatePath(`/admin/stores/${id}`);
   return { success: true };
+}
+
+
+/**
+ * «تجديد الصورة»: re-render the store page image now, refresh the page and ping
+ * IndexNow. newUrl = a new image file name (-v2, -v3…) so Google evaluates it as a
+ * fresh image; the old URL then answers 301 → the new one.
+ */
+export async function refreshStoreImage(storeId: string, newUrl: boolean): Promise<ActionResult> {
+  await requireAdmin();
+  try {
+    const res = await refreshStoreImageNow(storeId, newUrl);
+    if (!res.ok) return { success: false, error: res.error };
+    const store = await db.store.findUnique({ where: { id: storeId }, select: { slug: true } });
+    if (store) {
+      await revalidateStorePaths(storeId, store.slug);
+      await notifyIndexNow([`/store/${store.slug}`]);
+    }
+    return { success: true };
+  } catch (error) {
+    console.error("[refreshStoreImage]", error);
+    return { success: false, error: "فشل تجديد الصورة" };
+  }
 }

@@ -7,6 +7,7 @@ import { StoreForm } from "@/components/admin/StoreForm";
 import { StoreCodeCard } from "@/components/admin/StoreCodeCard";
 import { StoreCodeEditor } from "@/components/admin/StoreCodeEditor";
 import { StoreInfoEditor } from "@/components/admin/StoreInfoEditor";
+import { StoreImageRefresh } from "@/components/admin/StoreImageRefresh";
 import { StoreLogo } from "@/components/ui/StoreLogo";
 import type { Coupon, Store } from "@prisma/client";
 
@@ -163,6 +164,7 @@ export function StoreWorkspace(props: StoreWorkspaceProps) {
               )}
               <p className="text-sm leading-7 text-ink-muted">{pageImage?.caption ?? "تظهر صورة عند إضافة كود فعّال."} تتغيّر من «إعدادات متقدمة» فقط عند الحاجة.</p>
             </div>
+            {pageImage?.url && <StoreImageRefresh storeId={store.id} />}
           </section>
 
           <StoreForm key={`${store.updatedAt.toString()}-${store.hubCouponSlug ?? ""}-${store.hubImageSource ?? ""}`} categories={props.categories} store={store} hubCoupons={props.hubCoupons} hasTips={props.hasTips} />

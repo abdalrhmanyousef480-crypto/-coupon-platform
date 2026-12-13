@@ -29,6 +29,14 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
   if (!supabase || !FILE_RE.test(file)) return new Response("Not found", { status: 404 });
 
   const stable = STABLE_COUPON_IMAGE_RE.test(file);
+  // After «رابط صورة جديد»: the previous plain/older-version main file answers 301 → the current versioned one.
+  const main = file.match(/^(.+)-discount-code(?:--v\d{1,3})?\.webp$/);
+  if (main) {
+    const current = await currentGeneratedPageImage(main[1]).catch(() => null);
+    if (current && current !== `${GENERATED_COUPON_IMAGE_PREFIX}${file}` && current.startsWith(`${GENERATED_COUPON_IMAGE_PREFIX}${main[1]}-discount-code--v`)) {
+      return permanentImageRedirect(current);
+    }
+  }
   if (!stable) {
     // Old code-named image: 301 to the store's current image (owner decision).
     const storeSlug = await storeOfOldFile(file).catch(() => null);
