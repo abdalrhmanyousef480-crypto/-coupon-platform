@@ -8,7 +8,11 @@
 //         sent with noindex/none/noimageindex. Exit code 1.
 // NOCARD = the page has no coupon card image (default site OG image only): the card
 //         is still missing, e.g. generation stuck. Reported, does not fail the run.
+// FOREIGN = the page's generated card belongs to another store (file name is not
+//         <this-store-slug>-discount-code*), or two different stores serve byte-identical
+//         card images. Google then shows the wrong store's picture. Exit code 1.
 
+import { createHash } from "node:crypto";
 const SITE = (process.argv[2] || process.env.SITE_URL || "https://www.couponsnoor.com").replace(/\/$/, "");
 const MAX_PAGES = Number(process.argv[3] || process.env.MAX_PAGES || 400);
 
@@ -89,6 +93,14 @@ export function analyzeHtml(html, site = SITE) {
 }
 
 // The coupon card is the image we WANT in Google Images: it must be fetchable and indexable.
+/** A generated card (/images/coupons/<file>) must be named after the page's own store. */
+export function foreignCard(pageUrl, cardUrl) {
+  const store = decodeURIComponent(new URL(pageUrl).pathname.split("/")[2] || "");
+  const m = new URL(cardUrl, "https://x").pathname.match(/^\/images\/coupons\/([^/]+)$/);
+  if (!store || !m) return false;
+  return !decodeURIComponent(m[1]).startsWith(`${store}-discount-code`);
+}
+
 export function cardProblems(status, headers) {
   const problems = [];
   if (status !== 200) problems.push(`status ${status}`);
@@ -99,13 +111,15 @@ export function cardProblems(status, headers) {
   return problems;
 }
 
+const hashes = new Map();
 async function checkCard(url, cache) {
   if (cache.has(url)) return cache.get(url);
   let result;
   try {
     const res = await fetch(url, { headers: { "User-Agent": "couponsnoor-image-check/1.0" }, signal: AbortSignal.timeout(20000) });
     result = cardProblems(res.status, res.headers);
-    await res.body?.cancel();
+    if (!result.length) hashes.set(url, createHash("sha1").update(Buffer.from(await res.arrayBuffer())).digest("hex"));
+    else await res.body?.cancel();
   } catch (e) {
     result = [`fetch failed: ${e.message}`];
   }
@@ -130,6 +144,8 @@ async function main() {
   const leaks = [];
   const noCard = [];
   const broken = [];
+  const foreign = [];
+  const cardPage = new Map();
   const cardCache = new Map();
   const others = new Map();
   let failed = 0;
@@ -143,6 +159,8 @@ async function main() {
         r.others.forEach((o) => others.set(o.url, (others.get(o.url) || 0) + 1));
         if (r.noCard) noCard.push(url);
         if (r.card) {
+          if (foreignCard(url, r.card)) foreign.push({ page: url, card: r.card });
+          if (!cardPage.has(r.card)) cardPage.set(r.card, url);
           const problems = await checkCard(r.card, cardCache);
           if (problems.length) broken.push({ page: url, card: r.card, problems });
         }
@@ -160,10 +178,18 @@ async function main() {
   noCard.forEach((u) => console.log(`  ${u}`));
   console.log(`\nBROKEN (${broken.length}) coupon card images that Google cannot fetch/index:`);
   broken.forEach((b) => console.log(`  ${b.page}  ${b.card}  -> ${b.problems.join("; ")}`));
+  const byHash = new Map();
+  for (const [card, page] of cardPage) {
+    const h = hashes.get(card);
+    if (h) byHash.set(h, [...(byHash.get(h) || []), { card, page }]);
+  }
+  for (const l of byHash.values()) if (l.length > 1) l.forEach((x) => foreign.push({ page: x.page, card: x.card, dup: true }));
+  console.log(`\nFOREIGN (${foreign.length}) cards that belong to another store or are duplicated across stores:`);
+  foreign.forEach((f) => console.log(`  ${f.page}  ${f.card}${f.dup ? "  [identical bytes on several stores]" : ""}`));
   console.log(`\nOTHER images seen (review once, ${others.size} distinct):`);
   [...others.entries()].slice(0, 30).forEach(([u, n]) => console.log(`  x${n}  ${u}`));
   if (failed) console.log(`\n${failed} pages could not be fetched`);
-  process.exit(leaks.length || broken.length ? 1 : 0);
+  process.exit(leaks.length || broken.length || foreign.length ? 1 : 0);
 }
 
 import { fileURLToPath } from "node:url";
