@@ -1,17 +1,13 @@
-import { writeFileSync, mkdirSync } from "node:fs";
 const S = "https://www.couponsnoor.com";
 const get = (u) => fetch(u, { headers: { "User-Agent": "Googlebot/2.1" } });
-mkdirSync("out", { recursive: true });
 const sm = await (await get(`${S}/sitemap.xml`)).text();
 let urls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 for (const s of urls.filter((u) => u.endsWith(".xml"))) urls.push(...[...(await (await get(s)).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
-const pick = urls.filter((u) => /\/store\//.test(u) && /actan|sun|sand|shams|rimal|%D8%A7%D9%84%D8%B4%D9%85%D8%B3/i.test(u));
-console.log("PICK", pick);
-let i = 0;
-for (const u of pick) {
-  const html = await (await get(u)).text();
-  console.log(u, "title:", html.match(/<title>([^<]*)/)?.[1]);
-  const imgs = [...new Set([...html.matchAll(/https:\/\/www\.couponsnoor\.com\/images\/coupons\/[^"'\s\\<]+/g)].map((m) => m[0]))];
-  console.log(" coupon images in html:", imgs);
-  for (const im of imgs) { const b = Buffer.from(await (await get(im)).arrayBuffer()); writeFileSync(`out/${i++}-${im.split("/").pop().split("?")[0]}`, b); }
-}
+console.log("SLUGS", [...new Set(urls.filter((u) => /\/store\//.test(u)).map((u) => decodeURIComponent(u).split("/store/")[1].split("/")[0]))].join(","));
+const b = Buffer.from(await (await get(`${S}/images/coupons/actan-discount-code.webp`)).arrayBuffer());
+console.log("ACTANBYTES", b.length);
+console.log("B64START\n" + b.toString("base64") + "\nB64END");
+// is there any page whose HTML contains WFE15?
+let n = 0;
+for (const u of urls.filter((u) => /\/store\//.test(u))) { try { const h = await (await get(u)).text(); if (/WFE15/.test(h)) console.log("WFE15 in", u); } catch {} n++; }
+console.log("scanned", n);
