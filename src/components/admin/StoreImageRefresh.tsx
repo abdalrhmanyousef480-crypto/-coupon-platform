@@ -11,10 +11,12 @@ import { refreshStoreImage } from "@/lib/actions-store";
 export function StoreImageRefresh({ storeId }: { storeId: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   function run(newUrl: boolean) {
     setMessage(null);
+    setConfirming(false);
     startTransition(async () => {
       const res = await refreshStoreImage(storeId, newUrl);
       setMessage(res.success
@@ -34,11 +36,17 @@ export function StoreImageRefresh({ storeId }: { storeId: string }) {
         <p className="mt-2 text-sm leading-7 text-ink-muted">
           يغيّر اسم ملف الصورة، فيعاملها جوجل كصورة جديدة. الرابط القديم يحوّل للجديد. استخدمه فقط للمتجر اللي اختفت صورته، لأنه يضيّع إشارات الرابط القديم.
         </p>
-        <button type="button" disabled={pending}
-          onClick={() => { if (window.confirm("تغيير رابط الصورة؟ هذا آخر حل للمتجر اللي اختفت صورته من جوجل.")) run(true); }}
-          className="btn-secondary mt-2 disabled:opacity-60">
-          رابط صورة جديد
-        </button>
+        {confirming ? (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <span className="text-sm font-bold text-ink">متأكد؟ هذا آخر حل للمتجر اللي اختفت صورته من جوجل.</span>
+            <button type="button" disabled={pending} onClick={() => run(true)} className="btn-secondary disabled:opacity-60">نعم، غيّر الرابط</button>
+            <button type="button" disabled={pending} onClick={() => setConfirming(false)} className="text-sm font-bold text-ink-muted">إلغاء</button>
+          </div>
+        ) : (
+          <button type="button" disabled={pending} onClick={() => setConfirming(true)} className="btn-secondary mt-2 disabled:opacity-60">
+            رابط صورة جديد
+          </button>
+        )}
       </details>
       {message && <p role="status" className={`mt-3 text-sm font-bold ${message.ok ? "text-ink" : "text-accent"}`}>{message.text}</p>}
     </div>
