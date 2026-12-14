@@ -16,7 +16,7 @@ import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { FaqAccordion } from "@/components/public/FaqAccordion";
 import { StoreCard } from "@/components/public/ContentCards";
 import { MerchantReferences } from "@/components/public/MerchantReferences";
-import { StoreLogo } from "@/components/ui/StoreLogo";
+import { StoreLogoCss } from "@/components/ui/StoreLogoCss";
 import { HubCodeActions } from "@/components/public/HubCodeActions";
 import { StoreInfoSection } from "@/components/public/StoreInfoSection";
 import { StickyCodeBar } from "@/components/public/StickyCodeBar";
@@ -192,7 +192,7 @@ export function StoreHubView({
             </div>
             <div className="mt-2 flex items-start gap-4 md:gap-5">
               <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-lg bg-surface p-2 md:h-24 md:w-24">
-                <StoreLogo name={store.name} logoUrl={store.logoUrl} size={64} cssOnly className="h-full w-full rounded-md" />
+                <StoreLogoCss name={store.name} logoUrl={store.logoUrl} size={64} className="h-full w-full rounded-md" />
               </div>
               <div className="min-w-0">
                 <h1 className="text-[26px] font-extrabold leading-tight text-white md:text-[40px]">
