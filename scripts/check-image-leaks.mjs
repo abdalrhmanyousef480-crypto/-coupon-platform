@@ -84,7 +84,13 @@ export function analyzeHtml(html, site = SITE) {
   const isLogoImg = (f) =>
     f.where === "img" &&
     (/\/api\/store-logo\//.test(f.url) || (/\/images\/logo\?/.test(f.url) && Number(/[?&]w=(\d+)/.exec(f.url)?.[1] || 0) < 512));
-  const leaks = found.filter((f) => classify(f.url, site) === "leak" || isLogoImg(f));
+  // A raw storage logo URL anywhere in the HTML source (e.g. the RSC payload of a client
+  // component) is read by Google as an image of the page, even when no <img> uses it.
+  const rawSeen = new Set();
+  for (const m of html.matchAll(/https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/store-logos\/stores\/[^"'\\\s<>)]+|https:\/\/www\.google\.com\/s2\/favicons\?[^"'\\\s<>)]+/g)) {
+    if (!rawSeen.has(m[0])) { rawSeen.add(m[0]); found.push({ where: "html-source", url: m[0] }); }
+  }
+  const leaks = found.filter((f) => f.where === "html-source" || classify(f.url, site) === "leak" || isLogoImg(f));
   const others = found.filter((f) => classify(f.url, site) === "other");
   // og:image is the default site image only => the coupon card is missing.
   const og = found.find((f) => f.where === "og:image");

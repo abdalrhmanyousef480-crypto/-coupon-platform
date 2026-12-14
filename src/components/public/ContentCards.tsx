@@ -5,6 +5,7 @@ import * as Icons from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn, formatDate, readingTime } from "@/lib/utils";
 import { StoreLogo } from "@/components/ui/StoreLogo";
+import { StoreLogoCss } from "@/components/ui/StoreLogoCss";
 
 type Locale = "ar" | "en";
 
@@ -32,14 +33,22 @@ export function StoreCard({
 }) {
   return (
     <Link href={storeHubPath(store)} prefetch={false} className={cn("card card-hover group flex flex-col items-center gap-3 p-5 text-center", className)}>
-      <StoreLogo
-        name={store.name}
-        logoUrl={store.logoUrl}
-        size={44}
-        priority={priority}
-        cssOnly={cssLogo}
-        className="w-16 h-16 rounded-md ring-1 ring-border transition-transform duration-300 group-hover:scale-105"
-      />
+      {cssLogo ? (
+        <StoreLogoCss
+          name={store.name}
+          logoUrl={store.logoUrl}
+          size={44}
+          className="w-16 h-16 rounded-md ring-1 ring-border transition-transform duration-300 group-hover:scale-105"
+        />
+      ) : (
+        <StoreLogo
+          name={store.name}
+          logoUrl={store.logoUrl}
+          size={44}
+          priority={priority}
+          className="w-16 h-16 rounded-md ring-1 ring-border transition-transform duration-300 group-hover:scale-105"
+        />
+      )}
       <div className="font-bold text-sm text-primary">{store.name}</div>
       <div className="text-xs text-ink-muted">{couponCount} {t("store.couponsCount")}</div>
     </Link>
