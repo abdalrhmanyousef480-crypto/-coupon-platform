@@ -73,17 +73,45 @@ export const loadHub = cache(async (storeSlug: string) => {
 
 export type LoadedHub = NonNullable<Awaited<ReturnType<typeof loadHub>>>;
 
+
+const RELATED_STORES_LIMIT = 8;
+
+function pairHash(a: string, b: string): number {
+  let h = 0;
+  const str = a < b ? a + b : b + a; // symmetric: same order from either store
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+/** Related stores: only stores with a live code, most shared categories first, then
+ *  featured, then a stable per-pair shuffle so no store hogs (or misses) the links. */
+function rankRelatedStores<T extends { id: string; isFeatured: boolean; _count: { coupons: number }; categories: { categoryId: string }[] }>(
+  storeId: string, categoryIds: Set<string>, rows: T[],
+): T[] {
+  return rows
+    .filter((r) => r._count.coupons > 0)
+    .map((r) => ({ r, shared: r.categories.filter((c) => categoryIds.has(c.categoryId)).length, h: pairHash(storeId, r.id) }))
+    .sort((a, b) => b.shared - a.shared || Number(b.r.isFeatured) - Number(a.r.isFeatured) || a.h - b.h)
+    .slice(0, RELATED_STORES_LIMIT)
+    .map((x) => x.r);
+}
+
 /** Everything else the page shows around the codes. */
 export async function loadHubExtras(hub: LoadedHub) {
   const { store, categories, coupons } = hub;
   const guideCandidate = getGuideForStore(store.slug);
   const editorial = EDITORIAL_STORE_LINKS[store.slug] ?? [];
   const [relatedStores, guideArticle, editorialStores] = await Promise.all([
+    // Candidates in a shared category; ranked below (not "first 4 by id") so the
+    // closest stores come first and the links spread across the whole cluster.
     db.store.findMany({
       where: { ...storesInCategoriesWhere(categories.map((c) => c.id)), isPublished: true, id: { not: store.id } },
-      take: 4,
-      include: { _count: { select: { coupons: { where: { isPublished: true } } } } },
-    }),
+      take: 60,
+      include: {
+        _count: { select: { coupons: { where: { isPublished: true } } } },
+        categories: { select: { categoryId: true } },
+      },
+    }).then((rows) => rankRelatedStores(store.id, new Set(categories.map((c) => c.id)), rows)),
     guideCandidate
       ? db.article.findUnique({ where: { slug: guideCandidate.articleSlug, status: "PUBLISHED", noindex: false }, select: { slug: true } })
       : Promise.resolve(null),
