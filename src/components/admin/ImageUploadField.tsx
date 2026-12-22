@@ -135,6 +135,28 @@ async function uploadDirectImage(file: File, kind: DirectImageKind): Promise<Upl
   return { success: true, url: ticket.publicUrl };
 }
 
+/** Server Actions reject bodies over ~1MB by default, and phone photos are
+ *  larger. Downscale raster images in the browser first; the server still
+ *  converts the result to WebP. SVG and small files are sent unchanged. */
+async function shrinkForServerAction(file: File): Promise<File> {
+  if (file.type === "image/svg+xml" || file.size <= 900 * 1024) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
+
 /** Drag-and-drop / click-to-browse uploader — converts to WebP and uploads
  *  to Supabase Storage server-side, then hands the resulting public URL
  *  back to the caller (which just stores it like any other URL). */
@@ -173,7 +195,7 @@ export function ImageUploadField({
       } else {
         // Only non-card uploads continue using their original uploadAction.
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append("file", await shrinkForServerAction(file));
         result = await uploadAction(formData);
       }
 

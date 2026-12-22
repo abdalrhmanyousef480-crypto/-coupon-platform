@@ -73,6 +73,9 @@ const nextConfig: NextConfig = {
     // بخطأ عابر بدل ما يفشّل الـ build كله فورًا.
     staticGenerationRetryCount: 3,
     staticGenerationMaxConcurrency: 4,
+    // رفع الصور عبر Server Action (مقالات/شعارات): الافتراضي 1MB وصور الجوال أكبر.
+    // الحد على Vercel حوالي 4.5MB، والمتصفح يصغّر الصورة قبل الرفع.
+    serverActions: { bodySizeLimit: "4mb" },
   },
 };
 
