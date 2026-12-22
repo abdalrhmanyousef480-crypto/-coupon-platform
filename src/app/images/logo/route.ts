@@ -3,8 +3,9 @@
 // logo instead of the page's coupon card image (it happened: «غيم» showed its
 // logo in Google). Only logos stored in our Supabase bucket are accepted.
 import sharp from "sharp";
+import { LOGO_PROXY_RE } from "@/lib/logo-sources";
 
-const ALLOWED_PREFIX = /^(?:https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/store-logos\/|https:\/\/www\.google\.com\/s2\/favicons\?)/;
+const ALLOWED_PREFIX = LOGO_PROXY_RE;
 // 512/840 serve the code-proof screenshots (displayed up to 420px wide, 2x for retina).
 const WIDTHS = [64, 96, 128, 192, 256, 512, 840];
 
