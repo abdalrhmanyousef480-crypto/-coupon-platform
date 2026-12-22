@@ -262,6 +262,8 @@ model Article {
   seoDescriptionAr String? @db.Text
   canonicalUrl   String?
   noindex        Boolean  @default(false)
+  // مقالات عامة خارج موضوع الكوبونات: لا تظهر في الرئيسية ولا في المقالات ذات الصلة بمقالات الكوبونات
+  hideFromHome   Boolean  @default(false)
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

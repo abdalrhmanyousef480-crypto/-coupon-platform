@@ -38,7 +38,7 @@ export default async function HomePage() {
       take: 4, orderBy: { createdAt: "desc" },
       include: { store: true },
     }),
-    db.article.findMany({ where: { status: "PUBLISHED" }, take: 3, orderBy: { publishedAt: "desc" } }),
+    db.article.findMany({ where: { status: "PUBLISHED", hideFromHome: false }, take: 3, orderBy: { publishedAt: "desc" } }),
     // Count only coupons with a recorded per-coupon manual verification.
     // Legacy isVerified flags alone do not prove a real test took place.
     db.coupon.count({ where: { isPublished: true, isVerified: true, manuallyVerifiedAt: { not: null }, store: { isPublished: true, noindex: false } } }),
