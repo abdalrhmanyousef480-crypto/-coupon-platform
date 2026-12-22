@@ -27,6 +27,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
     { href: `${prefix}/affiliate-disclosure`, label: locale === "ar" ? "إفصاح الشراكة" : "Affiliate Disclosure" },
     { href: `${prefix}/editorial-policy`, label: locale === "ar" ? "سياسة التحرير" : "Editorial Policy" },
     { href: `${prefix}/coupon-verification-policy`, label: locale === "ar" ? "سياسة التحقق من الكوبونات" : "Coupon Verification Policy" },
+    { href: `${prefix}/report-coupon`, label: locale === "ar" ? "الإبلاغ عن كود لا يعمل" : "Report a Coupon" },
   ];
 
   // ما تظهر إلا الأيقونات اللي فعليًا لها رابط محفوظ من لوحة التحكم

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { cn, getAvatarColor } from "@/lib/utils";
+import { LOGO_PROXY_RE } from "@/lib/logo-sources";
 
 interface StoreLogoProps {
   name: string;
@@ -39,7 +40,7 @@ export function StoreLogo({ name, logoUrl, size, className, imgClassName, priori
 
   if (cssOnly) {
     const official = logoUrl.startsWith("/api/store-logo/");
-    const viaProxy = /^(?:https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/store-logos\/|https:\/\/www\.google\.com\/s2\/favicons\?)/.test(logoUrl);
+    const viaProxy = LOGO_PROXY_RE.test(logoUrl);
     const src = viaProxy ? `/images/logo?w=${Math.min(256, Math.round(size * 3))}&src=${encodeURIComponent(logoUrl)}` : logoUrl;
     return (
       <div role="img" aria-label={name} className={cn("relative bg-surface-alt overflow-hidden shrink-0", className)}>
@@ -71,7 +72,7 @@ export function StoreLogo({ name, logoUrl, size, className, imgClassName, priori
 
   // شعارات Supabase تمر عبر /images/logo (مصغّرة، كاش سنة، noimageindex) عشان
   // جوجل ما يختار الشعار بدل صورة الكوبون بنتائج الصور. نفس الشكل (object-cover).
-  if (/^(?:https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/store-logos\/|https:\/\/www\.google\.com\/s2\/favicons\?)/.test(logoUrl)) {
+  if (LOGO_PROXY_RE.test(logoUrl)) {
     const w = Math.min(256, Math.round(size * 3));
     return (
       <div className={cn("relative bg-surface-alt overflow-hidden shrink-0", className)}>

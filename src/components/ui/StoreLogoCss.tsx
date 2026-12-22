@@ -1,4 +1,5 @@
 import { cn, getAvatarColor } from "@/lib/utils";
+import { LOGO_PROXY_RE } from "@/lib/logo-sources";
 
 /**
  * Store logo for store/coupon pages: a CSS background, rendered on the SERVER.
@@ -14,7 +15,7 @@ interface Props {
   className?: string;
 }
 
-const PROXIED = /^(?:https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/store-logos\/|https:\/\/www\.google\.com\/s2\/favicons\?)/;
+const PROXIED = LOGO_PROXY_RE;
 
 export function StoreLogoCss({ name, logoUrl, size, className }: Props) {
   if (!logoUrl) {

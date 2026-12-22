@@ -38,6 +38,7 @@ export async function GET() {
 ## المصداقية والمنهجية
 
 - ${SITE_URL}/coupon-verification-policy — كيف نتحقق فعليًا من صلاحية أكواد الخصم قبل نشرها.
+- ${SITE_URL}/report-coupon — الإبلاغ عن كود خصم لا يعمل لمراجعته وتحديث الصفحة.
 - ${SITE_URL}/editorial-policy — سياسة التحرير ومعايير اختيار المتاجر والعروض.
 - ${SITE_URL}/affiliate-disclosure — إفصاح العلاقة مع المتاجر (روابط أفلييت).
 
