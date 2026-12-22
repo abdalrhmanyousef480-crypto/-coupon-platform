@@ -196,6 +196,26 @@ export default async function AboutPage() {
           </div>
         </section>
 
+        {/* ---------- OWNER ---------- */}
+        <Section className="pt-0">
+          <div className="mx-auto max-w-2xl">
+            <div className="card flex flex-col items-center gap-4 p-6 text-center sm:flex-row sm:items-start sm:text-start md:p-8">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-extrabold text-white ring-4 ring-bg">ع</span>
+              <div>
+                <Eyebrow icon={BadgeCheck}>من يقف خلف كوبون نور</Eyebrow>
+                <h2 className="mb-1 text-xl font-extrabold text-primary">عبدالرحمن اليوسف</h2>
+                <p className="mb-3 text-sm font-semibold text-ink-muted">صاحب الموقع والمسؤول عن تحرير الأكواد والتحقق منها</p>
+                <p className="text-sm leading-relaxed text-ink-muted">
+                  أجرّب الأكواد بنفسي وأراجع الصفحات وأحدّثها، وأستقبل بلاغات الأكواد التي لا تعمل. إن وجدت خطأً أو كودًا لا يعمل فأرسل لي عبر{" "}
+                  <Link href="/report-coupon" className="font-semibold text-accent hover:underline">صفحة الإبلاغ</Link>
+                  {" "}أو{" "}
+                  <Link href="/contact" className="font-semibold text-accent hover:underline">التواصل</Link>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </Section>
+
         {/* ---------- COMMITMENT ---------- */}
         <Section>
           <ScrollReveal>
