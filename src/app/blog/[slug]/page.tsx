@@ -93,11 +93,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   const [relatedArticles, relatedStores, relatedCoupons, mentionStores] = await Promise.all([
     article.categoryId
-      ? db.article.findMany({ where: { categoryId: article.categoryId, id: { not: article.id }, status: "PUBLISHED" }, take: 3 })
+      ? db.article.findMany({ where: { categoryId: article.categoryId, id: { not: article.id }, status: "PUBLISHED", hideFromHome: article.hideFromHome }, take: 3 })
       : db.article.findMany({
           // Uncategorized editorial articles previously had no related-article links.
           // Link other published uncategorized articles without touching stored content or SEO metadata.
-          where: { categoryId: null, id: { not: article.id }, status: "PUBLISHED" },
+          where: { categoryId: null, id: { not: article.id }, status: "PUBLISHED", hideFromHome: article.hideFromHome },
           orderBy: { publishedAt: "desc" },
           take: 5,
         }),
