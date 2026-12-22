@@ -36,6 +36,8 @@ export default function ReportCouponPage() {
         تأكد من كتابة الكود دون مسافات، ومن أن المنتجات في سلتك مشمولة بالعرض وأن الحد الأدنى للطلب مستوفى. هذه أكثر أسباب رفض الأكواد شيوعًا. اطلع على{" "}
         <Link href="/blog/why-discount-code-not-working-saudi" className="font-semibold text-accent underline-offset-2 hover:underline">دليل لماذا لا يعمل كود الخصم</Link>
         {" "}و{" "}
+        <Link href="/existing-customers-codes" className="font-semibold text-accent underline-offset-2 hover:underline">صفحة أكواد العملاء الحاليين</Link>
+        {" "}و{" "}
         <Link href="/coupon-verification-policy" className="font-semibold text-accent underline-offset-2 hover:underline">سياسة التحقق من الكوبونات</Link>.
       </p>
       <h2 className="text-lg mt-6 mb-2">ماذا نفعل بعد البلاغ؟</h2>
