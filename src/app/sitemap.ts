@@ -60,6 +60,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/editorial-policy`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${SITE_URL}/coupon-verification-policy`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${SITE_URL}/report-coupon`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${SITE_URL}/existing-customers-codes`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   // Unified store page (Nov 2026): one URL per store — the hub — with the single
