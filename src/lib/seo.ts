@@ -409,8 +409,33 @@ export function buildMetadata({
 // ------------------------------------------------------------
 // Metadata جاهزة لكل نوع محتوى — تُستدعى مباشرة من page.tsx
 // ------------------------------------------------------------
+// ------------------------------------------------------------
+// تجربة «عنوان بلا كود» (قرار المالك 23 ديسمبر 2026): عنوان ووصف جوجل لهذه
+// المتاجر لا يذكران الكود، فلا يبقى كود قديم بنتائج البحث بعد تغييره. الكود
+// نفسه ظاهر بالصفحة والصورة كالعادة. تُقارن بـ GSC بعد 4 أسابيع (20 يناير 2027):
+// إما تُعمَّم أو تُحذف هالقائمة. القيمة = منتجات المتجر المذكورة بوصفه أصلًا.
+// ------------------------------------------------------------
+const CODE_FREE_TITLE_TRIAL: Record<string, string> = {
+  "reef-perfumes": "العطور الرجالية والنسائية ومنتجات التجميل والهدايا",
+  "mfarsh-alsultan": "مفارش السرير واللحف والبطانيات والمخدات والمراتب",
+  "inner-caresa": "منتجات الألياف والمكملات الغذائية",
+  asnasstore: "الأجهزة المنزلية وأجهزة التجميل والإلكترونيات والعطور",
+  osma: "العطور الرجالية والنسائية ومعطرات الجسم",
+};
+
+function codeFreeTrialMeta(store: Pick<Store, "name" | "slug">, hasLiveCode: boolean): { title: string; description: string } | null {
+  const products = hasLiveCode ? CODE_FREE_TITLE_TRIAL[store.slug] : undefined;
+  if (!products) return null;
+  const brand = storeBrandName(store.name);
+  return {
+    title: `كود خصم ${brand}: الكود الحالي وطريقة استخدامه | ${SITE_NAME.ar}`,
+    description: `كود خصم ${brand} الحالي على ${products}. انسخه من الصفحة واكتبه عند الدفع، وتأكد من ظهور الخصم قبل إتمام الطلب.`,
+  };
+}
+
 export function storeMetadata(store: Store, locale: Locale, opts: { mainCode?: string | null } = {}): Metadata {
-  const title = locale === "ar"
+  const trial = locale === "ar" ? codeFreeTrialMeta(store, Boolean(opts.mainCode)) : null;
+  const title = trial ? trial.title : locale === "ar"
     ? (() => {
         const manual = store.seoTitleAr ? currentYearSeoTitle(store.seoTitleAr) : "";
         // Normalize old generic "كود خصم" and plural "كوبونات" titles to the approved store intent,
@@ -420,7 +445,7 @@ export function storeMetadata(store: Store, locale: Locale, opts: { mainCode?: s
           : manual;
       })()
     : (store.seoTitle ? clean(store.seoTitle) : defaultStoreTitle(store, locale));
-  const description = locale === "ar"
+  const description = trial ? trial.description : locale === "ar"
     ? padArabicDescription(store.seoDescriptionAr ? clean(store.seoDescriptionAr) : defaultStoreDescription(store, locale, opts.mainCode))
     : (store.seoDescription ? clean(store.seoDescription) : defaultStoreDescription(store, locale));
   return buildMetadata({
@@ -435,7 +460,10 @@ export function storeMetadata(store: Store, locale: Locale, opts: { mainCode?: s
 }
 
 export function couponMetadata(coupon: Coupon, store: Store, locale: Locale, peers: CouponTitlePeer[] = []): Metadata {
-  const title = locale === "ar"
+  const trial = locale === "ar"
+    ? codeFreeTrialMeta(store, coupon.type === "CODE" && coupon.isPublished && Boolean(coupon.code?.trim()) && !isExpired(coupon.expiresAt))
+    : null;
+  const title = trial ? trial.title : locale === "ar"
     ? (() => {
         const manual = coupon.seoTitleAr ? currentYearSeoTitle(coupon.seoTitleAr) : "";
         const hasCode = coupon.type === "CODE" && coupon.isPublished && Boolean(coupon.code?.trim()) && !isExpired(coupon.expiresAt);
@@ -446,7 +474,7 @@ export function couponMetadata(coupon: Coupon, store: Store, locale: Locale, pee
           : manual;
       })()
     : (coupon.seoTitle ? clean(coupon.seoTitle) : defaultCouponTitle(coupon, store, locale));
-  const description = locale === "ar"
+  const description = trial ? trial.description : locale === "ar"
     ? padArabicDescription((() => {
         const custom = coupon.seoDescriptionAr ? clean(coupon.seoDescriptionAr) : "";
         if (!custom) return defaultCouponDescription(coupon, store, locale);
