@@ -1,9 +1,9 @@
 import { cache } from "react";
 import { db } from "@/lib/db";
 import { publicStoreCategoriesInclude, categoriesOf, storesInCategoriesWhere } from "@/lib/store-categories";
-import { buildStoreFaqItems } from "@/lib/seo";
+import { buildStoreFaqItems, isExpired } from "@/lib/seo";
 import { storeTipsBySlug } from "@/lib/store-tips";
-import { parseStoreInfo } from "@/lib/store-info";
+import { parseStoreInfo, faqWithLiveCode } from "@/lib/store-info";
 import { getGuideForStore } from "@/lib/guides/registry";
 import { effectiveHubCouponSlug, storeHubPath } from "@/lib/store-hub";
 
@@ -120,7 +120,11 @@ export async function loadHubExtras(hub: LoadedHub) {
       : Promise.resolve([]),
   ]);
   const hubBySlug = new Map(editorialStores.map((s) => [s.slug, s.hubCouponSlug]));
-  const storeInfo = parseStoreInfo(store.storeInfo);
+  // Same main code the page shows (pickPrimary in StoreHubView).
+  const liveCodes = coupons.filter((c) => c.type === "CODE" && c.code?.trim() && !isExpired(c.expiresAt));
+  const liveCode = (liveCodes.find((c) => c.slug === hub.hubCouponSlug) ?? liveCodes[0])?.code?.trim() || null;
+  const storedInfo = parseStoreInfo(store.storeInfo);
+  const storeInfo = storedInfo ? { ...storedInfo, faq: faqWithLiveCode(storedInfo.faq, liveCode) } : null;
   return {
     relatedStores,
     guideSlug: guideArticle ? guideCandidate?.articleSlug ?? null : null,

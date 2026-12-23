@@ -43,6 +43,21 @@ export function hasStoreInfo(info: StoreInfo): boolean {
   return Boolean(info.shipping || info.returns || info.payment || info.products || info.highlights.length || info.faq.length);
 }
 
+// ---------- الكود داخل الأسئلة ----------
+// أسئلة «ما كود خصم X الحالي؟» مخزّن فيها الكود كنص، فكان يبقى القديم ظاهرًا
+// بالصفحة وبـ FAQPage بعد تغيير الكود (صار بريف والسلطان، ديسمبر 2026).
+// عند العرض ينحط كود الصفحة الحالي دائمًا، مهما كان المخزّن.
+const CODE_IN_ANSWER = /((?:الكود المعروض الآن في هذه الصفحة هو|الرمز المعروض هنا هو|أدخل كود الخصم)\s+)[A-Za-z0-9][A-Za-z0-9_-]*/g;
+
+/** يضع كود الصفحة الحالي بالأجوبة؛ وبدون كود فعّال يُحذف السؤال بدل ما يعرض كودًا منتهيًا. */
+export function faqWithLiveCode(faq: StoreInfo["faq"], liveCode: string | null): StoreInfo["faq"] {
+  return faq.flatMap((item) => {
+    if (item.answer.search(CODE_IN_ANSWER) === -1) return [item];
+    if (!liveCode) return [];
+    return [{ ...item, answer: item.answer.replace(CODE_IN_ANSWER, (_m, lead: string) => `${lead}${liveCode}`) }];
+  });
+}
+
 // ---------- تحويل نص لوحة التحكم ⇄ بيانات منظمة ----------
 // الأسئلة: كل سؤال وجوابه سطرين متتاليين، وبين كل سؤال والتاني سطر فاضي.
 // المصادر: سطر لكل مصدر «العنوان | الرابط». المميزات: سطر لكل ميزة.
