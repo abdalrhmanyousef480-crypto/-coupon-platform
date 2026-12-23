@@ -125,6 +125,8 @@ export async function loadHubExtras(hub: LoadedHub) {
   const liveCode = (liveCodes.find((c) => c.slug === hub.hubCouponSlug) ?? liveCodes[0])?.code?.trim() || null;
   const storedInfo = parseStoreInfo(store.storeInfo);
   const storeInfo = storedInfo ? { ...storedInfo, faq: faqWithLiveCode(storedInfo.faq, liveCode) } : null;
+  const storeFaq = storeInfo?.faq ?? [];
+  const asked = new Set(storeFaq.map((f) => f.question.trim()));
   return {
     relatedStores,
     guideSlug: guideArticle ? guideCandidate?.articleSlug ?? null : null,
@@ -132,7 +134,7 @@ export async function loadHubExtras(hub: LoadedHub) {
     storeInfo,
     // One FAQ section and one FAQPage per page: the store's own questions
     // (from its official site) first, then the generated coupon questions.
-    faqItems: [...(storeInfo?.faq ?? []), ...buildStoreFaqItems(store, categories, coupons)],
+    faqItems: [...storeFaq, ...buildStoreFaqItems(store, coupons).filter((f) => !asked.has(f.question))],
     editorialLinks: editorial.filter((e) => hubBySlug.has(e.slug)).map((e) => ({ ...e, hubCouponSlug: hubBySlug.get(e.slug) ?? null })),
   };
 }

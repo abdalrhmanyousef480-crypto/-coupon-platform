@@ -49,9 +49,13 @@ export function hasStoreInfo(info: StoreInfo): boolean {
 // عند العرض ينحط كود الصفحة الحالي دائمًا، مهما كان المخزّن.
 const CODE_IN_ANSWER = /((?:الكود المعروض الآن في هذه الصفحة هو|الرمز المعروض هنا هو|أدخل كود الخصم)\s+)[A-Za-z0-9][A-Za-z0-9_-]*/g;
 
+// سؤال مرادفات كان مكررًا حرفيًا بـ 139 متجرًا ولا يفيد الزائر: لا يُعرض (ديسمبر 2026).
+const FILLER_QUESTION = /^هل الكوبون والقسيمة وكود التخفيض في /;
+
 /** يضع كود الصفحة الحالي بالأجوبة؛ وبدون كود فعّال يُحذف السؤال بدل ما يعرض كودًا منتهيًا. */
 export function faqWithLiveCode(faq: StoreInfo["faq"], liveCode: string | null): StoreInfo["faq"] {
   return faq.flatMap((item) => {
+    if (FILLER_QUESTION.test(item.question)) return [];
     if (item.answer.search(CODE_IN_ANSWER) === -1) return [item];
     if (!liveCode) return [];
     return [{ ...item, answer: item.answer.replace(CODE_IN_ANSWER, (_m, lead: string) => `${lead}${liveCode}`) }];
