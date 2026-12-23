@@ -744,89 +744,55 @@ export function faqJsonLd(items: { question: string; answer: string }[]) {
 // اسم المتجر. كل متجر بياخد أسئلة/أجوبة مختلفة فعليًا حسب وضعه.
 // ------------------------------------------------------------
 
-/** أول جملة من نص عربي طويل (حتى أول نقطة)، أو أول ~140 حرف لو ما
- *  فيه نقطة — تُستخدم لأخذ "مقتطف" بدل تكرار النص الكامل حرفيًا. */
-function firstSentence(text: string, maxLen = 140): string {
-  const trimmed = text.trim();
-  const dotIndex = trimmed.indexOf(".");
-  if (dotIndex > 10 && dotIndex < maxLen * 1.5) return trimmed.slice(0, dotIndex + 1);
-  return trimmed.length > maxLen ? `${trimmed.slice(0, maxLen).trim()}…` : trimmed;
-}
-
 /** "تصنيف X" لتصنيف واحد (نفس الصياغة القديمة حرفيًا)، أو "تصنيفات X و Y" لأكثر. */
 function categoriesLabel(categories: Category[]): string {
   const names = categories.map((c) => clean(c.nameAr));
   return names.length > 1 ? `تصنيفات ${names.join(" و")}` : `تصنيف ${names[0]}`;
 }
 
-// المتجر ممكن ينتمي لعدة تصنيفات: نص السؤال بيذكرها كلها، ووصف "التصنيف" المقتبس
-// بيكون من التصنيف الأساسي (الأول). لو المتجر بلا تصنيف منشور نحذف الأسئلة
-// المعتمدة على التصنيف بدل ما نكتب نصًا فارغًا.
-export function buildStoreFaqItems(store: Store, categories: Category[], coupons: Coupon[]): { question: string; answer: string }[] {
+export function buildStoreFaqItems(store: Store, coupons: Coupon[]): { question: string; answer: string }[] {
   // تنظيف الاسم مرة وحدة هون — بيتكرر استخدامه بكل الأسئلة تحت
-  store = { ...store, name: clean(store.name) };
-  const primary = categories[0];
+  const name = clean(store.name);
   const active = coupons.filter((c) => !isExpired(c.expiresAt));
   const totalCount = active.length;
-  const verifiedCount = active.filter((c) => c.isVerified && c.manuallyVerifiedAt).length;
+  const verified = active.filter((c) => c.isVerified && c.manuallyVerifiedAt);
+  const lastVerifiedAt = verified.reduce<Date | null>((latest, c) =>
+    !latest || c.manuallyVerifiedAt! > latest ? c.manuallyVerifiedAt : latest, null);
   const hasCode = active.some((c) => !!c.code);
   const hasNoCode = active.some((c) => !c.code);
 
+  // قاعدة (ديسمبر 2026): أسئلة قليلة تجاوب الزائر فعلًا. انحذف سؤال «لماذا
+  // أتسوق من X ضمن تصنيف…» وسؤال التاريخ المنفصل لأنهما نفس النص تقريبًا
+  // بكل المتاجر؛ أسئلة المتجر الخاصة مكانها storeInfo.faq.
   const items: { question: string; answer: string }[] = [];
 
-  // س1: التحقق — الرقم الفعلي بيتغيّر حسب حالة المتجر، مو جملة ثابتة
+  // س1: التحقق — العدد والتاريخ من سجل التحقق اليدوي الفعلي فقط
   items.push({
-    question: `هل جميع كوبونات ${store.name} تعمل؟`,
+    question: totalCount === 1 && hasCode ? `هل كود خصم ${name} فعّال؟` : `هل جميع كوبونات ${name} تعمل؟`,
     answer:
       totalCount === 0
-        ? `لا تتوفر كوبونات نشطة لمتجر ${store.name} حاليًا، لكن القائمة تُحدَّث باستمرار فتابعها من وقت لآخر.`
-        : verifiedCount > 0
-        ? `راجعنا ${verifiedCount} من أصل ${totalCount} كوبون${totalCount > 1 ? "ات" : ""} ${store.name} الحالية ووسمناها بـ«تم التحقق». مع ذلك قد تتغير صلاحية الكود، ${totalCount > 1 ? "فإذا واجهت مشكلة جرّب عرضًا آخر من نفس المتجر." : "فتأكد من تطبيق الخصم في سلة المتجر قبل إتمام الطلب."}`
-        : `لم تخضع كوبونات ${store.name} الحالية (${totalCount}) للتحقق اليدوي بعد، لكننا نراجعها بانتظام. إذا لم يعمل الكود، ${totalCount > 1 ? "يمكنك تجربة عرض آخر من القائمة." : "تحقق من شروط العرض لدى المتجر قبل إتمام الطلب."}`,
+        ? `لا تتوفر كوبونات نشطة لمتجر ${name} حاليًا.`
+        : verified.length === totalCount && lastVerifiedAt
+        ? `${totalCount > 1 ? "تحققنا منها كلها يدويًا" : "نعم، تحققنا منه يدويًا"}، وآخر تحقق بتاريخ ${formatDate(lastVerifiedAt, "ar")}. قد يغيّر المتجر شروطه في أي وقت، ${totalCount > 1 ? "فإذا لم يعمل أحدها جرّب الآخر." : "فتأكد من ظهور الخصم في السلة قبل الدفع."}`
+        : verified.length > 0
+        ? `راجعنا يدويًا ${verified.length} من أصل ${totalCount}، والمراجَع منها عليه علامة «تم التحقق». إذا لم يعمل أحدها جرّب الآخر.`
+        : `لم تخضع كوبونات ${name} الحالية للتحقق اليدوي بعد. إذا لم يعمل الكود فراجع شروط العرض لدى المتجر قبل إتمام الطلب.`,
   });
 
   // س2: طريقة الاستخدام — تتغيّر حسب وجود أكواد فعلية أو عروض بدون كود
-  items.push({
+  if (totalCount > 0) items.push({
     question:
       hasCode && !hasNoCode
-        ? `كيف أستخدم كود خصم ${store.name}؟`
+        ? `كيف أستخدم كود خصم ${name}؟`
         : !hasCode && hasNoCode
-        ? `كيف أحصل على عروض ${store.name} بدون كود؟`
-        : `كيف أستخدم كوبونات ${store.name}؟`,
+        ? `كيف أحصل على عروض ${name} بدون كود؟`
+        : `كيف أستخدم كوبونات ${name}؟`,
     answer:
       hasCode && !hasNoCode
         ? "انسخ الكود من البطاقة، ثم اضغط «اذهب للمتجر» وأدخله في خانة كود الخصم عند إتمام الطلب."
         : !hasCode && hasNoCode
-        ? `بعض عروض ${store.name} لا تحتاج كودًا — فقط اضغط «اذهب للمتجر» من البطاقة وسيُطبَّق الخصم تلقائيًا عند الدخول من الرابط.`
-        : `يختلف الأمر من عرض لآخر: لو ظهر كود على البطاقة انسخه وأدخله عند الدفع، ولو كانت بدون كود فالخصم يُطبَّق تلقائيًا بمجرد الانتقال إلى ${store.name}.`,
-  });
-
-  // س3: سياق التصنيف — مبني على تصنيف المتجر الفعلي ووصفه (مش موجود بأي
-  // مكان تاني بصفحة المتجر، فما فيه تكرار لنفس نص "عن المتجر")
-  const sampleCoupon = active.find((c) => c.isVerified && c.manuallyVerifiedAt) || active.find((c) => c.isFeatured) || active[0];
-  if (primary) {
-    items.push({
-      question: `لماذا أتسوق من ${store.name} ضمن ${categoriesLabel(categories)}؟`,
-      answer: `${store.name} من متاجر ${categoriesLabel(categories)} على ${SITE_NAME.ar}. ${firstSentence(primary.descriptionAr)}${
-        sampleCoupon ? ` من العروض الحالية من ${store.name}: ${sampleCoupon.discountLabel}.` : ""
-      }`,
-    });
-  }
-
-  // س4: لا نسمّي تاريخ إدخال/تحديث البيانات «تحققًا يدويًا» إلا للكوبونات الموثقة.
-  const lastVerifiedAt = active.filter((c) => c.isVerified && c.manuallyVerifiedAt).reduce<Date | null>((latest, c) => {
-    if (!c.manuallyVerifiedAt) return latest;
-    return !latest || c.manuallyVerifiedAt > latest ? c.manuallyVerifiedAt : latest;
-  }, null);
-  const lastUpdatedAt = active.reduce<Date | null>((latest, c) =>
-    !latest || c.updatedAt > latest ? c.updatedAt : latest, null);
-  items.push({
-    question: `متى آخر تحديث لكوبونات ${store.name}؟`,
-    answer: lastVerifiedAt
-      ? `آخر تحقق مسجل للكوبونات الموثقة من ${store.name} بتاريخ ${formatDate(lastVerifiedAt, "ar")}. لا يعني هذا أن كل الكوبونات الحالية قد اختُبرت.`
-      : lastUpdatedAt
-        ? `آخر تحديث مسجل لبيانات كوبونات ${store.name} بتاريخ ${formatDate(lastUpdatedAt, "ar")}. هذا التاريخ لا يعني أنه تم اختبار صلاحية الأكواد يدويًا.`
-        : `لا توجد كوبونات نشطة لمتجر ${store.name} حاليًا.`,
+        ? `بعض عروض ${name} لا تحتاج كودًا — فقط اضغط «اذهب للمتجر» من البطاقة وسيُطبَّق الخصم تلقائيًا عند الدخول من الرابط.`
+        : `يختلف الأمر من عرض لآخر: لو ظهر كود على البطاقة انسخه وأدخله عند الدفع، ولو كانت بدون كود فالخصم يُطبَّق تلقائيًا بمجرد الانتقال إلى ${name}.`,
   });
 
   return items;
