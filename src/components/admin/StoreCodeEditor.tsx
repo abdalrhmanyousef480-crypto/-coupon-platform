@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import { Field, Input, Textarea, CheckboxField } from "@/components/ui/Form";
 import { Button } from "@/components/ui/Button";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { uploadCouponCardImage } from "@/lib/actions-upload";
+import { swapCodeInText } from "@/lib/swap-code";
 import type { Coupon } from "@prisma/client";
 
 interface StoreCodeEditorProps {
@@ -69,6 +70,23 @@ export function StoreCodeEditor({ store, coupon, usedSlugs, isMain, onClose }: S
   const isTop = watch("isTopCoupon");
   const cardImage = watch("cardImageUrl");
   const proofImage = watch("proofImageUrl");
+
+  // Editing the code: the old one is replaced in the texts as soon as the field
+  // is left, so the admin reviews the result before saving (the save action
+  // repeats the swap as a safety net).
+  const shownCode = useRef((coupon?.code || "").trim());
+  const codeChanged = isEdit && type === "CODE" && Boolean(code) && code !== (coupon?.code || "").trim().toUpperCase();
+  const mentionsPercent = /\d\s*[%٪]/.test(`${discount} ${watch("titleAr") || ""} ${watch("descriptionAr") || ""}`);
+  function followNewCode(value: string) {
+    const next = value.trim();
+    if (!isEdit || !next || next.toUpperCase() === shownCode.current.toUpperCase()) return;
+    for (const field of ["titleAr", "descriptionAr", "termsAr"] as const) {
+      const text = watch(field) || "";
+      const swapped = swapCodeInText(text, shownCode.current, next, store.name);
+      if (swapped !== text) setValue(field, swapped, { shouldDirty: true });
+    }
+    shownCode.current = next;
+  }
 
   function pickSlug(): string {
     if (isEdit) return coupon!.slug;
@@ -144,13 +162,19 @@ export function StoreCodeEditor({ store, coupon, usedSlugs, isMain, onClose }: S
           <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             {type === "CODE" && (
               <Field label="الكود" required error={errors.code?.message}>
-                <Input {...register("code")} dir="ltr" placeholder="ABBBA1" className="font-mono text-lg tracking-widest uppercase" />
+                <Input {...register("code", { onBlur: (e) => followNewCode(String(e.target.value || "")) })} dir="ltr" placeholder="ABBBA1" className="font-mono text-lg tracking-widest uppercase" />
               </Field>
             )}
             <Field label="الخصم" required error={errors.discountLabel?.message} hint="مثال: 10% أو شحن مجاني">
               <Input {...register("discountLabel")} />
             </Field>
           </div>
+          {codeChanged && (
+            <p role="status" className="mb-4 rounded-md border border-border bg-surface-alt p-3 text-sm font-bold text-ink">
+              تغيّر الكود، ويتبدّل تلقائيًا في العنوان والوصف.
+              {mentionsPercent && " تأكد أن نسبة الخصم المكتوبة تخص الكود الجديد."}
+            </p>
+          )}
 
           <Field label="العنوان" required error={errors.titleAr?.message} hint={titleTouched ? undefined : "مقترح من اسم المتجر — عدّله إذا أردت"}>
             <Input {...register("titleAr", { onChange: () => setTitleTouched(true) })} />

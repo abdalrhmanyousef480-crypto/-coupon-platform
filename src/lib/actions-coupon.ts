@@ -12,6 +12,7 @@ import { notifyIndexNow } from "@/lib/indexnow";
 import { couponSchema, type CouponInput } from "@/lib/validations";
 import type { ActionResult } from "@/lib/actions-store";
 import { revalidateCategoriesForStore } from "@/lib/store-categories";
+import { swapCode, swapCodeInText } from "@/lib/swap-code";
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
@@ -96,20 +97,6 @@ export async function createCoupon(data: CouponInput, opts?: { returnTo?: string
   redirect(safeAdminReturn(opts?.returnTo, "/admin/coupons"), RedirectType.replace);
 }
 
-/**
- * A saved SEO title/description that mentions the OLD code would keep showing
- * it in Google after the code changes (happened: ABBBA1 vs CM2648). Swap the
- * old code for the new one wherever it appears.
- */
-function swapCode(text: string | null | undefined, oldCode: string | null | undefined, newCode: string | null | undefined): string | null {
-  if (!text) return text ?? null;
-  const from = oldCode?.trim();
-  const to = newCode?.trim();
-  if (!from || !to || from.toUpperCase() === to.toUpperCase()) return text;
-  const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return text.replace(new RegExp(`(?<![A-Za-z0-9])${escaped}(?![A-Za-z0-9])`, "gi"), to);
-}
-
 export async function updateCoupon(id: string, data: CouponInput, opts?: { returnTo?: string }): Promise<ActionResult> {
   await requireAdmin();
   const parsed = couponSchema.safeParse(data);
@@ -135,18 +122,26 @@ export async function updateCoupon(id: string, data: CouponInput, opts?: { retur
     || oldCoupon.type !== parsed.data.type
     || (oldCoupon.code || "") !== (parsed.data.code || "")
     || oldCoupon.discountLabel !== parsed.data.discountLabel;
+  // Any text that still names the OLD code (page title, description, terms, SEO
+  // fields) follows the new one, so an old code never lingers on the page or in
+  // Google (happened: ABBBA1 vs CM2648).
+  const follow = (text: string) => swapCodeInText(text, oldCoupon.code, parsed.data.code, store.name);
   await db.coupon.update({
     where: { id },
     data: {
       ...parsed.data,
+      title: follow(parsed.data.title),
+      titleAr: follow(parsed.data.titleAr),
+      description: follow(parsed.data.description),
+      descriptionAr: follow(parsed.data.descriptionAr),
       cardImageUrl: offerChanged && parsed.data.cardImageUrl === (oldCoupon.cardImageUrl || "") ? null : (parsed.data.cardImageUrl || null),
       ...proofData(parsed.data, oldCoupon, offerChanged),
       isVerified: offerChanged ? false : oldCoupon.isVerified,
       manuallyVerifiedAt: offerChanged ? null : oldCoupon.manuallyVerifiedAt,
       categoryId: parsed.data.categoryId || null,
       code: parsed.data.code || null,
-      terms: parsed.data.terms || null,
-      termsAr: parsed.data.termsAr || null,
+      terms: follow(parsed.data.terms || "") || null,
+      termsAr: follow(parsed.data.termsAr || "") || null,
       affiliateUrl: parsed.data.affiliateUrl || null,
       canonicalUrl: parsed.data.canonicalUrl || null,
       expiresAt: parsed.data.expiresAt ? new Date(parsed.data.expiresAt) : null,
