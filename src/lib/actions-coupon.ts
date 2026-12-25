@@ -86,8 +86,6 @@ export async function createCoupon(data: CouponInput, opts?: { returnTo?: string
     },
   });
 
-  // Saving a code = the store page changed: move it to the front of «متاجر محدّثة مؤخرًا» on the homepage.
-  await db.store.update({ where: { id: store.id }, data: { updatedAt: new Date() } });
   // النشر التلقائي: صفحة الكوبون + صفحة المتجر (اللي تحتوي قائمة الكوبونات) + السايتماب
   // تتحدث كلها فورًا، بدون أي كود إضافي — بالضبط زي ما طلب قسم 28 بالبرومبت
   await revalidateCouponPaths(store.id, store.slug, parsed.data.slug, parsed.data.categoryId);
@@ -169,8 +167,6 @@ export async function updateCoupon(id: string, data: CouponInput, opts?: { retur
   }
   if (!parsed.data.isPublished) await releaseHubIfCoupon(store.id, parsed.data.slug);
 
-  // Saving a code = the store page changed: move it to the front of «متاجر محدّثة مؤخرًا» on the homepage.
-  await db.store.update({ where: { id: store.id }, data: { updatedAt: new Date() } });
   await revalidateCouponPaths(store.id, store.slug, parsed.data.slug, parsed.data.categoryId);
   after(() => generateCouponImageSafely(id));
   await notifyIndexNow([oldPath, newPath, `/store/${oldCoupon.store.slug}`, `/store/${store.slug}`]);
@@ -261,6 +257,9 @@ function parseTopCouponOrder(value: string | undefined): number | null {
 // لحد ما ينتهي revalidate=3600 لوحده (نفس مشكلة revalidateStorePaths،
 // راجع التعليق هناك بـ actions-store.ts).
 async function revalidateCouponPaths(storeId: string, storeSlug: string, couponSlug: string, explicitCategoryId?: string | null) {
+  // A code changed = the store page changed: its sitemap <lastmod>, its place in
+  // feed.xml and in «متاجر محدّثة مؤخرًا» on the homepage all read Store.updatedAt.
+  await db.store.updateMany({ where: { id: storeId }, data: { updatedAt: new Date() } });
   // Invalidate cached public listing rows AND total-page count after admin writes.
   revalidateTag("public-coupons-list");
   revalidatePath("/");
@@ -275,6 +274,7 @@ async function revalidateCouponPaths(storeId: string, storeSlug: string, couponS
   if (hubPath) revalidatePath(hubPath);
   revalidatePath("/admin/coupons");
   revalidatePath("/sitemap.xml");
+  revalidatePath("/feed.xml");
   await revalidateCategoriesForStore(storeId);
   // كوبون بتصنيف صريح مختلف عن تصنيفات متجره (override يدوي) — تصنيفات
   // المتجر فوق ما تغطّي هالحالة، فنمسح كاش تصنيفه الصريح كمان لو موجود.

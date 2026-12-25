@@ -232,6 +232,7 @@ export async function deleteStore(id: string, confirmName?: string): Promise<Act
   await revalidateStorePaths(id, store.slug);
   for (const p of oldPaths) revalidatePath(p);
   revalidatePath("/sitemap.xml");
+  revalidatePath("/feed.xml");
   if (store.isPublished) await notifyIndexNow(oldPaths);
   return { success: true };
 }
@@ -264,6 +265,7 @@ async function revalidateStorePaths(storeId: string, slug: string, previousCateg
   revalidatePath(`/store/${slug}`);
   revalidatePath("/admin/stores");
   revalidatePath("/sitemap.xml");
+  revalidatePath("/feed.xml");
   await revalidateCategoriesForStore(storeId, previousCategorySlugs);
   // صفحة كل كوبون تابع للمتجر فيها منطق مستقل (بيتأكد إن المتجر نفسه
   // isPublished وإلا 404) — بدون هالسطر، إلغاء نشر/حذف المتجر يخلي صفحة

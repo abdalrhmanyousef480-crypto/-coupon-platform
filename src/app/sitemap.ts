@@ -104,7 +104,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       : pick.kind === "store" ? s.cardImageUrl || `${SITE_URL}/store/${s.slug}/card-image?v=2`
       : picked ? couponImage(picked) : null;
     const images = mainImage ? [mainImage] : [];
-    const latestCoupon = storeCoupons.reduce<Date | null>((latest, c) => (!latest || c.updatedAt > latest ? c.updatedAt : latest), null);
+    // Store.updatedAt moves on every admin save of the store or its codes
+    // (revalidateCouponPaths). Coupon.updatedAt is not used: old page views had
+    // bumped it, and Google only trusts <lastmod> while it stays accurate.
+    const latestCoupon = storeCoupons.reduce<Date | null>((latest, c) => (!latest || c.createdAt > latest ? c.createdAt : latest), null);
     return [{
       url: `${SITE_URL}${hubPath}`,
       lastModified: latestCoupon && latestCoupon > s.updatedAt ? latestCoupon : s.updatedAt,

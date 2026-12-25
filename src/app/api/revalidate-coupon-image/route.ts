@@ -37,5 +37,6 @@ export async function POST(request: Request) {
   const hubPath = storeHubPath({ slug: coupon.store.slug, hubCouponSlug });
   revalidatePath(hubPath);
   revalidatePath("/sitemap.xml");
+  revalidatePath("/feed.xml");
   return Response.json({ revalidated: [hubPath, "/sitemap.xml"] });
 }

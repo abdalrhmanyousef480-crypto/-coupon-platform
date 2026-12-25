@@ -39,6 +39,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: ["/", "/api/store-logo/"],
       })),
     ],
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/feed.xml`],
   };
 }

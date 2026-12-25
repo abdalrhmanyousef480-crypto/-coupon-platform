@@ -102,16 +102,24 @@ export async function loadHubExtras(hub: LoadedHub) {
   const guideCandidate = getGuideForStore(store.slug);
   const editorial = EDITORIAL_STORE_LINKS[store.slug] ?? [];
   const [relatedStores, guideArticle, editorialStores] = await Promise.all([
-    // Candidates in a shared category; ranked below (not "first 4 by id") so the
-    // closest stores come first and the links spread across the whole cluster.
+    // Every store in a shared category is a candidate (light query), ranked below;
+    // full rows are loaded only for the chosen few. The old `take: 60` without an
+    // order left some stores of big categories with almost no links to them.
     db.store.findMany({
-      where: { ...storesInCategoriesWhere(categories.map((c) => c.id)), isPublished: true, id: { not: store.id } },
-      take: 60,
-      include: {
+      where: { ...storesInCategoriesWhere(categories.map((c) => c.id)), isPublished: true, noindex: false, id: { not: store.id } },
+      select: {
+        id: true, isFeatured: true,
         _count: { select: { coupons: { where: { isPublished: true } } } },
         categories: { select: { categoryId: true } },
       },
-    }).then((rows) => rankRelatedStores(store.id, new Set(categories.map((c) => c.id)), rows)),
+    }).then(async (rows) => {
+      const ids = rankRelatedStores(store.id, new Set(categories.map((c) => c.id)), rows).map((r) => r.id);
+      const full = await db.store.findMany({
+        where: { id: { in: ids } },
+        include: { _count: { select: { coupons: { where: { isPublished: true } } } }, categories: { select: { categoryId: true } } },
+      });
+      return full.sort((x, y) => ids.indexOf(x.id) - ids.indexOf(y.id));
+    }),
     guideCandidate
       ? db.article.findUnique({ where: { slug: guideCandidate.articleSlug, status: "PUBLISHED", noindex: false }, select: { slug: true } })
       : Promise.resolve(null),

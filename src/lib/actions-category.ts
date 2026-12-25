@@ -87,4 +87,5 @@ function revalidateCategoryPaths(slug: string) {
   revalidatePath(`/category/${slug}`);
   revalidatePath("/admin/categories");
   revalidatePath("/sitemap.xml");
+  revalidatePath("/feed.xml");
 }
