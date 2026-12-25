@@ -1,0 +1,36 @@
+import Image from "next/image";
+import Link from "next/link";
+import { cn, formatDate, readingTime } from "@/lib/utils";
+
+interface Props {
+  article: { slug: string; titleAr: string; excerptAr: string; featuredImage: string; publishedAt: Date | null; contentAr: string };
+  /** The newest article gets the wide column. */
+  lead: boolean;
+}
+
+export function HomeArticle({ article, lead }: Props) {
+  const isLogo = /\/storage\/v1\/object\/public\/store-logos\/stores\//.test(article.featuredImage);
+  return (
+    <article className={cn(lead && "md:row-span-2")}>
+      <Link href={`/blog/${article.slug}`} prefetch={false} className={cn("group", lead ? "block" : "flex items-start gap-4 md:gap-6")}>
+        <div className={cn("relative shrink-0 overflow-hidden rounded-sm bg-surface-alt", lead ? "aspect-[16/10] w-full" : "aspect-square w-28 md:w-40")}>
+          {isLogo ? (
+            // Store-logo cover → small noimageindex copy (never competes with coupon images).
+            <img src={`/images/logo?w=192&src=${encodeURIComponent(article.featuredImage)}`} alt={article.titleAr} loading="lazy" decoding="async"
+              className="absolute inset-0 m-auto h-1/2 w-1/2 object-contain" />
+          ) : (
+            <Image src={article.featuredImage} alt={article.titleAr} fill sizes={lead ? "(min-width: 768px) 680px, 100vw" : "160px"} className="object-cover" />
+          )}
+        </div>
+        <div className={cn("min-w-0", lead && "mt-5")}>
+          <h3 className={cn("font-extrabold transition-colors group-hover:text-accent", lead ? "text-2xl leading-snug md:text-[34px] md:leading-snug" : "text-[17px] leading-snug md:text-xl md:leading-snug")}>{article.titleAr}</h3>
+          <p className={cn("mt-2 line-clamp-2 leading-relaxed text-ink-muted", lead ? "text-[15px] md:text-[17px]" : "text-[13.5px]")}>{article.excerptAr}</p>
+          <p className="mt-2 flex gap-3 text-[13px] text-ink-faint">
+            {article.publishedAt && <span>{formatDate(article.publishedAt, "ar")}</span>}
+            <span>{readingTime(article.contentAr, "ar")}</span>
+          </p>
+        </div>
+      </Link>
+    </article>
+  );
+}

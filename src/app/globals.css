@@ -83,6 +83,19 @@ h1, h2, h3, h4 {
   .coupon-perforation::before { inset-inline-start: -9px; }
   .coupon-perforation::after  { inset-inline-end: -9px; }
 
+  /* ---------- Homepage: swing tags + tear-off tickets ---------- */
+  .tag-rail { scrollbar-width: none; }
+  .tag-rail::-webkit-scrollbar { display: none; }
+  .tag-shadow { filter: drop-shadow(0 14px 16px rgb(10 13 24 / 0.28)); }
+  .tag-paper {
+    clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%, 0 20px);
+    mask: radial-gradient(circle 6px at 50% 17px, transparent 96%, #000);
+  }
+  .ticket { --stub: 112px; mask: radial-gradient(circle 9px at var(--stub) 0, transparent 96%, #000) top / 100% 51% no-repeat,
+                               radial-gradient(circle 9px at var(--stub) 100%, transparent 96%, #000) bottom / 100% 51% no-repeat; overflow: hidden; }
+  .ticket-stub { width: var(--stub); border-inline-start: 2px dashed rgb(255 255 255 / 0.65); }
+  @media (min-width: 640px) { .ticket { --stub: 168px; } }
+
   /* ---------- Coupon card micro-interactions ---------- */
   @keyframes coupon-reveal {
     from { opacity: 0; transform: translateY(6px) scale(0.98); }
