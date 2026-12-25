@@ -9,6 +9,7 @@ import { HeroSearch } from "@/components/public/HeroSearch";
 import { countCouponsByCategory } from "@/lib/category-coupons";
 import { storeHubPath } from "@/lib/store-hub";
 import { storeBrandName } from "@/lib/seo";
+import { StoreLogoCss } from "@/components/ui/StoreLogoCss";
 import { Store, Percent, LayoutGrid, Clock, BookOpen, ShieldCheck, RefreshCw } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -16,6 +17,9 @@ import type { LucideIcon } from "lucide-react";
  *  stronger hover than the site-wide .card-hover default, kept local to
  *  this page via each card's optional `className` passthrough. */
 const PREMIUM_CARD_HOVER = "hover:shadow-2xl hover:-translate-y-1.5";
+
+/** "رايت بايت | RightBite" → "رايت بايت": keeps the small cards tidy. */
+const shortStoreName = (name: string) => storeBrandName(name.split(/[|｜(]/)[0].trim() || name);
 
 export const revalidate = 3600;
 
@@ -44,12 +48,12 @@ export default async function HomePage() {
     // Count only coupons with a recorded per-coupon manual verification.
     // Legacy isVerified flags alone do not prove a real test took place.
     db.coupon.count({ where: { isPublished: true, isVerified: true, manuallyVerifiedAt: { not: null }, store: { isPublished: true, noindex: false } } }),
-    // Text links to the most recently updated store pages: the homepage is what
+    // Small cards linking to the most recently updated store pages: the homepage is what
     // Google crawls most, so new/updated pages are found without manual requests.
     db.store.findMany({
       where: { isPublished: true, noindex: false, coupons: { some: { isPublished: true } } },
-      take: 20, orderBy: { updatedAt: "desc" },
-      select: { id: true, name: true, slug: true, hubCouponSlug: true },
+      take: 12, orderBy: { updatedAt: "desc" },
+      select: { id: true, name: true, slug: true, logoUrl: true, hubCouponSlug: true },
     }),
   ]);
 
@@ -132,11 +136,15 @@ export default async function HomePage() {
 
         {updatedStores.length > 0 && (
           <Section title="متاجر محدّثة مؤخرًا" href="/stores" t={t} icon={RefreshCw}>
-            <ul className="flex flex-wrap gap-2.5">
+            <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
               {updatedStores.map((store) => (
                 <li key={store.id}>
-                  <Link href={storeHubPath(store)} prefetch={false} className="inline-flex min-h-[44px] items-center rounded-md border border-border bg-surface px-4 text-sm font-bold text-primary transition-colors hover:border-accent hover:text-accent">
-                    {`كود خصم ${storeBrandName(store.name)}`}
+                  <Link href={storeHubPath(store)} prefetch={false} className="card card-hover group flex h-full min-h-[76px] items-center gap-3 p-3 sm:p-4">
+                    <StoreLogoCss name={store.name} logoUrl={store.logoUrl} size={40} className="h-11 w-11 shrink-0 rounded-md ring-1 ring-border" />
+                    <span className="min-w-0">
+                      <span className="block text-xs text-ink-muted">كود خصم </span>
+                      <span className="line-clamp-2 text-sm font-bold leading-snug text-primary transition-colors group-hover:text-accent">{shortStoreName(store.name)}</span>
+                    </span>
                   </Link>
                 </li>
               ))}

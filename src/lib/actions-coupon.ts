@@ -86,6 +86,8 @@ export async function createCoupon(data: CouponInput, opts?: { returnTo?: string
     },
   });
 
+  // Saving a code = the store page changed: move it to the front of «متاجر محدّثة مؤخرًا» on the homepage.
+  await db.store.update({ where: { id: store.id }, data: { updatedAt: new Date() } });
   // النشر التلقائي: صفحة الكوبون + صفحة المتجر (اللي تحتوي قائمة الكوبونات) + السايتماب
   // تتحدث كلها فورًا، بدون أي كود إضافي — بالضبط زي ما طلب قسم 28 بالبرومبت
   await revalidateCouponPaths(store.id, store.slug, parsed.data.slug, parsed.data.categoryId);
@@ -167,6 +169,8 @@ export async function updateCoupon(id: string, data: CouponInput, opts?: { retur
   }
   if (!parsed.data.isPublished) await releaseHubIfCoupon(store.id, parsed.data.slug);
 
+  // Saving a code = the store page changed: move it to the front of «متاجر محدّثة مؤخرًا» on the homepage.
+  await db.store.update({ where: { id: store.id }, data: { updatedAt: new Date() } });
   await revalidateCouponPaths(store.id, store.slug, parsed.data.slug, parsed.data.categoryId);
   after(() => generateCouponImageSafely(id));
   await notifyIndexNow([oldPath, newPath, `/store/${oldCoupon.store.slug}`, `/store/${store.slug}`]);
