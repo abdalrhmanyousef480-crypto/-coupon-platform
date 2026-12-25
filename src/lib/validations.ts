@@ -141,9 +141,9 @@ export const changePasswordSchema = z.object({
 });
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
-// The code description is the text under the page title: required and short
-// (about 4 lines on a phone).
-export const HERO_DESCRIPTION_MAX = 220;
+// The code description is the text under the page title. No maximum length
+// (owner decision, 25 Dec 2026): a cap blocked saving any edit to older codes
+// whose text was already longer. The page folds long text itself (ExpandableText).
 
 // New store + its first code in ONE form (/admin/stores/new). Everything the
 // code needs that the store already knows (URL, name, slug) is derived on the
@@ -164,8 +164,7 @@ export const newStoreWithCodeSchema = z.object({
   expiresAt: z.string().optional().or(z.literal("")),
   affiliateUrl: z.string().url("رابط الأفلييت غير صالح").optional().or(z.literal("")),
   codeDescriptionAr: z.string().trim()
-    .min(40, "اكتب وصفًا قصيرًا للكود (40 حرفًا على الأقل)")
-    .max(HERO_DESCRIPTION_MAX, `الوصف أعلى الصفحة لازم يكون قصيرًا — ${HERO_DESCRIPTION_MAX} حرفًا كحد أقصى (حوالي 4 أسطر)`),
+    .min(40, "اكتب وصفًا للكود (40 حرفًا على الأقل)"),
 }).refine((d) => d.codeType !== "CODE" || Boolean(d.code && d.code.length > 0), {
   message: "اكتب الكود",
   path: ["code"],
