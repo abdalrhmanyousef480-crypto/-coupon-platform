@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { X } from "lucide-react";
-import { couponSchema, type CouponInput, HERO_DESCRIPTION_MAX } from "@/lib/validations";
+import { couponSchema, type CouponInput } from "@/lib/validations";
 import { createCoupon, updateCoupon } from "@/lib/actions-coupon";
 import { Field, Input, Textarea, CheckboxField } from "@/components/ui/Form";
 import { Button } from "@/components/ui/Button";
@@ -126,15 +126,13 @@ export function StoreCodeEditor({ store, coupon, usedSlugs, isMain, onClose }: S
     if (!isEdit) setValue("slug", pickSlug());
     let desc = (watch("descriptionAr") || "").trim();
     if (!desc && !descRequired) {
-      desc = autoDescription().slice(0, HERO_DESCRIPTION_MAX);
+      desc = autoDescription();
       setValue("descriptionAr", desc);
     }
-    if ((descRequired && desc.length < 40) || desc.length > HERO_DESCRIPTION_MAX) {
+    if (descRequired && desc.length < 40) {
       e.preventDefault();
       setMoreOpen(true);
-      setError("descriptionAr", { message: desc.length < 40
-        ? "الكود الرئيسي يحتاج وصفًا قصيرًا يظهر أعلى الصفحة (40 حرفًا على الأقل)"
-        : `الوصف لازم يكون قصيرًا — ${HERO_DESCRIPTION_MAX} حرفًا كحد أقصى (حوالي 4 أسطر)` });
+      setError("descriptionAr", { message: "الكود الرئيسي يحتاج وصفًا يظهر أعلى الصفحة (40 حرفًا على الأقل)" });
       return;
     }
     return handleSubmit(onSubmit)(e);
@@ -181,8 +179,8 @@ export function StoreCodeEditor({ store, coupon, usedSlugs, isMain, onClose }: S
           </Field>
           {descRequired && (
             <Field label="وصف الكود" required error={errors.descriptionAr?.message}
-              hint={`يظهر أعلى صفحة المتجر تحت العنوان. قصير: ${(watch("descriptionAr") || "").length} / ${HERO_DESCRIPTION_MAX} حرف (حوالي 4 أسطر).`}>
-              <Textarea {...register("descriptionAr")} rows={3} maxLength={HERO_DESCRIPTION_MAX} />
+              hint={`يظهر أعلى صفحة المتجر تحت العنوان. الطول مفتوح — ${(watch("descriptionAr") || "").length} حرف.`}>
+              <Textarea {...register("descriptionAr")} rows={5} />
             </Field>
           )}
 
@@ -195,7 +193,7 @@ export function StoreCodeEditor({ store, coupon, usedSlugs, isMain, onClose }: S
           {!descRequired && (
             <Field label="وصف الكود (اختياري)" error={errors.descriptionAr?.message}
               hint="اتركه فاضيًا ويُكتب تلقائيًا. وصف الكود الرئيسي فقط يظهر أعلى الصفحة.">
-              <Textarea {...register("descriptionAr")} rows={2} maxLength={HERO_DESCRIPTION_MAX} />
+              <Textarea {...register("descriptionAr")} rows={3} />
             </Field>
           )}
 
