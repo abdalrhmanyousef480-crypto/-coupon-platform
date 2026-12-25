@@ -74,6 +74,17 @@ function clean(text: string): string {
 const SHORT_DESC_MIN = 120;
 const DESC_MAX = 155;
 const DESC_TAIL = "تحقق من الشروط وطريقة الاستخدام على كوبون نور قبل إتمام الطلب.";
+/** Fit a snippet to `max` characters without cutting a word or, when possible, a sentence. */
+export function fitDescription(text: string, max = 155): string {
+  const full = clean(text);
+  if (full.length <= max) return full;
+  const cut = full.slice(0, max + 1);
+  const sentence = Math.max(...[". ", "؟ ", "! "].map((mark) => cut.lastIndexOf(mark)));
+  if (sentence >= 80) return cut.slice(0, sentence + 1).trim();
+  const words = cut.slice(0, Math.max(cut.lastIndexOf(" "), 1)).replace(/[\s،,؛;:—-]+$/, "");
+  return `${words.slice(0, max - 1)}…`;
+}
+
 function padArabicDescription(text: string): string {
   const base = clean(text);
   if (!base || base.length >= SHORT_DESC_MIN) return base;
@@ -228,11 +239,11 @@ function defaultStoreTitle(store: Store, locale: Locale, mainCode?: string | nul
 }
 function defaultStoreDescription(store: Store, locale: Locale, mainCode?: string | null) {
   const desc = clean(locale === "ar" ? store.descriptionAr : store.description);
-  if (locale !== "ar") return desc.slice(0, 155);
+  if (locale !== "ar") return fitDescription(desc);
   // Both search terms + the main code up front, then the store's own text.
   const code = mainCode ? ` ${clean(mainCode)}` : "";
   const phrase = `كود خصم وكوبون ${storeBrandName(store.name)}${code}`;
-  return clean(`${phrase}: ${desc}`).slice(0, 155);
+  return fitDescription(`${phrase}: ${desc}`);
 }
 
 function couponTitleFromParts(title: string, storeName: string, locale: Locale) {
@@ -273,7 +284,7 @@ function defaultCouponTitle(coupon: Coupon, store: Store, locale: Locale, peers:
 // اختلاق أي معلومة غير موجودة أصلًا بقاعدة البيانات.
 function defaultCouponDescription(coupon: Coupon, store: Store, locale: Locale) {
   const desc = clean(locale === "ar" ? coupon.descriptionAr : coupon.description);
-  if (locale !== "ar") return desc.slice(0, 155);
+  if (locale !== "ar") return fitDescription(desc);
 
   const name = storeBrandName(store.name);
   const validCode = coupon.type === "CODE" && coupon.isPublished && coupon.code && !isExpired(coupon.expiresAt) ? clean(coupon.code) : null;
@@ -286,9 +297,9 @@ function defaultCouponDescription(coupon: Coupon, store: Store, locale: Locale) 
     : (offer ? `${offer} من ${name}: ` : `عرض من ${name}: `);
   // الوصف الحر فيه أصلًا العبارة + الكود نفسه ← البادئة بتصير تكرار حرفي،
   // والكود لحاله كافي يميّزه عن وصف المتجر.
-  if (validCode && desc.includes(`كود خصم ${name}`) && desc.includes(validCode)) return desc.slice(0, 155);
+  if (validCode && desc.includes(`كود خصم ${name}`) && desc.includes(validCode)) return fitDescription(desc);
 
-  return clean(`${prefix}${desc}`).slice(0, 155);
+  return fitDescription(`${prefix}${desc}`);
 }
 
 // ------------------------------------------------------------
@@ -314,7 +325,7 @@ export function couponSeoSuggestions(input: {
     : `عرض ${storeBrandName(input.storeName)} ${getCurrentYear()} | ${SITE_NAME.ar}`;
   return {
     seoTitleAr: (preferred.length <= 70 ? preferred : short).slice(0, 70),
-    seoDescriptionAr: input.descriptionAr.slice(0, 160),
+    seoDescriptionAr: fitDescription(input.descriptionAr, 160),
     seoTitle: input.title ? couponTitleFromParts(input.title, input.storeName, "en").slice(0, 70) : "",
     seoDescription: input.description ? input.description.slice(0, 160) : "",
   };
@@ -328,7 +339,7 @@ function defaultCategoryTitle(category: Category, locale: Locale) {
 }
 function defaultCategoryDescription(category: Category, locale: Locale) {
   const desc = locale === "ar" ? category.descriptionAr : category.description;
-  return clean(desc).slice(0, 155);
+  return fitDescription(desc);
 }
 
 // Shorter SEO titles for guides flagged by SEO audits. Explicit seoTitleAr values
@@ -348,7 +359,7 @@ function defaultArticleTitle(article: Article, locale: Locale) {
 }
 function defaultArticleDescription(article: Article, locale: Locale) {
   const desc = locale === "ar" ? article.excerptAr : article.excerpt;
-  return clean(desc).slice(0, 155);
+  return fitDescription(desc);
 }
 
 // ------------------------------------------------------------
@@ -487,7 +498,7 @@ export function couponMetadata(coupon: Coupon, store: Store, locale: Locale, pee
           const lead = code
             ? `كود خصم ${storeBrandName(store.name)} ${code}: طريقة الاستخدام وشروط الكوبون.`
             : `عرض ${storeBrandName(store.name)}: تفاصيل العرض وشروط الاستفادة.`;
-          return clean(`${lead} ${storeOverview}`).slice(0, 155);
+          return fitDescription(`${lead} ${storeOverview}`);
         }
         return custom;
       })())
