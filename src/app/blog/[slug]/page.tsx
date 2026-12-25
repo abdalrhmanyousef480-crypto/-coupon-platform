@@ -36,24 +36,47 @@ function isOptimizableHost(url: string) {
   }
 }
 
-type MentionTarget ={ name: string; href: string };
+type MentionTarget = { name: string; href: string };
+
+// Short names people actually write in articles («تيمو» for "تيمو | Temu"). Only distinctive
+// brand names: words with an everyday meaning (زد، جملة، سيارة، كنز…) must not be listed.
+const MENTION_ALIASES: Record<string, string[]> = {
+  temu: ["تيمو", "Temu"],
+  noon: ["نون"],
+  namshi: ["نمشي"],
+  iherb: ["آي هيرب", "iHerb"],
+  shein: ["شي إن", "SHEIN"],
+  max: ["ماكس"],
+  styli: ["ستايلي"],
+  sssports: ["الشمس والرمال"],
+  "nice-one": ["نايس ون"],
+  "tryndywl-or-trendyol": ["ترينديول"],
+  "jahz-shwbz-jahez-shops": ["جاهز شوبز"],
+  "kalw-or-calo": ["كالو"],
+  bolt: ["بولت"],
+  sporter: ["سبورتر"],
+  "perfume-co": ["برفيوم كو"],
+  "option-b": ["اوبشن بي", "أوبشن بي"],
+  whites: ["وايتس"],
+};
 
 /** يحوّل أول ذكر لاسم متجر داخل نص المقال إلى رابط لصفحة أفضل كوبون
  *  فعّال لهذا المتجر (كل متجر يُربط مرة وحدة فقط بالمقال كله، عبر `linked`)
  *  — بدون تعديل محتوى المقال المخزّن، فقط طريقة عرضه. */
 function linkStoreMentions(text: string, targets: MentionTarget[], linked: Set<string>) {
-  const pending = targets.filter((t) => !linked.has(t.name));
+  const pending = targets.filter((t) => !linked.has(t.href));
   if (pending.length === 0) return text;
   const escaped = pending.map((t) => t.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const re = new RegExp(`(${escaped.join("|")})`, "i");
+  // Whole words only: «نون» must not match inside «قانون».
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])(${escaped.join("|")})(?![\\p{L}\\p{N}])`, "iu");
   const parts = text.split(re);
   if (parts.length === 1) return text;
   const byName = new Map(pending.map((t) => [t.name.toLowerCase(), t]));
   return parts.map((part, i) => {
     if (i % 2 === 0) return part;
     const target = byName.get(part.toLowerCase());
-    if (!target || linked.has(target.name)) return part;
-    linked.add(target.name);
+    if (!target || linked.has(target.href)) return part;
+    linked.add(target.href);
     return (
       <Link key={i} href={target.href} className="font-semibold text-accent underline-offset-2 hover:underline">
         {part}
@@ -144,7 +167,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   const mentionTargets: MentionTarget[] = mentionStores
     .filter((s) => s.name.trim().length >= 3 && s.coupons[0])
-    .map((s) => ({ name: s.name.trim(), href: couponHubHref(s, s.coupons[0].slug) }))
+    .flatMap((s) => [s.name.trim(), ...(MENTION_ALIASES[s.slug] ?? [])].map((name) => ({ name, href: couponHubHref(s, s.coupons[0].slug) })))
     .sort((a, b) => b.name.length - a.name.length);
   const linkedStores = new Set<string>();
 
