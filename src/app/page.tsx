@@ -7,7 +7,9 @@ import { CouponCard } from "@/components/public/CouponCard";
 import { StoreCard, CategoryCard, ArticleCard } from "@/components/public/ContentCards";
 import { HeroSearch } from "@/components/public/HeroSearch";
 import { countCouponsByCategory } from "@/lib/category-coupons";
-import { Store, Percent, LayoutGrid, Clock, BookOpen, ShieldCheck } from "lucide-react";
+import { storeHubPath } from "@/lib/store-hub";
+import { storeBrandName } from "@/lib/seo";
+import { Store, Percent, LayoutGrid, Clock, BookOpen, ShieldCheck, RefreshCw } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 /** Extra lift applied only to store/coupon cards on the homepage — a
@@ -21,7 +23,7 @@ export default async function HomePage() {
   const locale = "ar" as const;
   const t = getTranslator(locale);
 
-  const [popularStores, bestCoupons, categories, latestDeals, latestArticles, verifiedCouponCount] = await Promise.all([
+  const [popularStores, bestCoupons, categories, latestDeals, latestArticles, verifiedCouponCount, updatedStores] = await Promise.all([
     db.store.findMany({ where: { isPublished: true, isFeatured: true }, take: 6, include: { _count: { select: { coupons: true } } } }),
     // store.isPublished/noindex هون كمان — toggleStorePublish ما بيلمس
     // Coupon.isPublished بتاع كوبونات المتجر، فبدون هالشرط يضل كوبون متجر
@@ -42,6 +44,13 @@ export default async function HomePage() {
     // Count only coupons with a recorded per-coupon manual verification.
     // Legacy isVerified flags alone do not prove a real test took place.
     db.coupon.count({ where: { isPublished: true, isVerified: true, manuallyVerifiedAt: { not: null }, store: { isPublished: true, noindex: false } } }),
+    // Text links to the most recently updated store pages: the homepage is what
+    // Google crawls most, so new/updated pages are found without manual requests.
+    db.store.findMany({
+      where: { isPublished: true, noindex: false, coupons: { some: { isPublished: true } } },
+      take: 20, orderBy: { updatedAt: "desc" },
+      select: { id: true, name: true, slug: true, hubCouponSlug: true },
+    }),
   ]);
 
   const categoryCounts = await countCouponsByCategory(categories.map((c) => c.id));
@@ -120,6 +129,20 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+
+        {updatedStores.length > 0 && (
+          <Section title="متاجر محدّثة مؤخرًا" href="/stores" t={t} icon={RefreshCw}>
+            <ul className="flex flex-wrap gap-2.5">
+              {updatedStores.map((store) => (
+                <li key={store.id}>
+                  <Link href={storeHubPath(store)} prefetch={false} className="inline-flex min-h-[44px] items-center rounded-md border border-border bg-surface px-4 text-sm font-bold text-primary transition-colors hover:border-accent hover:text-accent">
+                    {`كود خصم ${storeBrandName(store.name)}`}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
 
         {latestArticles.length > 0 && (
           <Section title={t("section.blog")} href="/blog" t={t} icon={BookOpen}>
