@@ -25,6 +25,9 @@ const nextConfig: NextConfig = {
       { source: "/2025/12/no10.html", destination: "/store/mmzwrld-or-mumzworld/coupon/mmzwrld-or-mumzworld-discount-code", statusCode: 301 },
       { source: "/2025/12/nou10.html", destination: "/store/mmzwrld-or-mumzworld/coupon/mmzwrld-or-mumzworld-discount-code", statusCode: 301 },
       { source: "/2025/12/no10-2026.html", destination: "/store/mmzwrld-or-mumzworld/coupon/mmzwrld-or-mumzworld-discount-code", statusCode: 301 },
+      // Guides that competed with their own store page for the same searches (owner decision, 25 Dec 2026).
+      { source: "/blog/alesaei-aes-guide-2026", destination: "/store/alesaei-aes", statusCode: 301 },
+      { source: "/blog/faisalaldayel-guide-2026", destination: "/store/faisalaldayel", statusCode: 301 },
     ];
   },
   // Basic security headers (Screaming Frog audit, Nov 2026). No CSP on purpose:
