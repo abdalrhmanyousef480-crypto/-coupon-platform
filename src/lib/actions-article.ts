@@ -102,4 +102,5 @@ function revalidateArticlePaths(slug: string) {
   revalidatePath(`/blog/${slug}`);
   revalidatePath("/admin/articles");
   revalidatePath("/sitemap.xml");
+  revalidatePath("/feed.xml");
 }

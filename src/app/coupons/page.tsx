@@ -75,9 +75,10 @@ export async function generateMetadata({
   // وضع البحث (?q=...) canonical دايمًا لـ /coupons النظيفة — ما بنخليه
   // يتحول لصفحة SEO مستقلة بعدد لا نهائي من الاحتمالات. صفحة 1 (بدون
   // ?page= أو ?page=1) canonical لنفسها بدون باراميتر. كل صفحة تالية
-  // (2 فأكثر) canonical لرابطها الخاص فيها — مش مجمّعة كلها على /coupons،
-  // عشان جوجل يكتشف ويفهرس كوبونات الصفحات التالية بدل ما يتجاهلها
-  // كتكرار لصفحة 1.
+  // (2 فأكثر) canonical لرابطها الخاص، لكن noindex,follow (ديسمبر 2026):
+  // جوجل كان يعرض 23 صفحة منها مكان صفحات المتاجر نفسها (مثل «كود خصم
+  // الخريجي») بكليك واحد بالشهر. كل المتاجر مربوطة من /stores والسايتماب،
+  // فما نحتاج فهرسة هالصفحات عشان يكتشفها.
   const path = isSearch || pageNum <= 1 ? "/coupons" : `/coupons?page=${pageNum}`;
   const title =
     !isSearch && pageNum > 1
@@ -92,7 +93,7 @@ export async function generateMetadata({
         : "تصفح جميع أكواد الخصم والكوبونات المتاحة على كوبون نور، وابحث حسب المتجر أو العرض، واطّلع على تفاصيل الأكواد وشروط استخدامها قبل الشراء.",
     path,
     locale: "ar",
-    noindex: isSearch,
+    noindex: isSearch || pageNum > 1,
   });
 }
 

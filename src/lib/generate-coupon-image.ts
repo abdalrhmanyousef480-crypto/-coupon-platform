@@ -66,6 +66,7 @@ export async function generateCouponImageNow(couponId: string, opts: { force?: b
   const hubPath = storeHubPath({ slug: coupon.store.slug, hubCouponSlug: effectiveHubCouponSlug(coupon.store, published.map((c) => c.slug)) });
   revalidatePath(hubPath);
   revalidatePath("/sitemap.xml");
+  revalidatePath("/feed.xml");
   revalidatePath(`/admin/stores/${coupon.store.id}`);
 
   for (const d of displaced) await generateCouponImageSafely(d.id);
