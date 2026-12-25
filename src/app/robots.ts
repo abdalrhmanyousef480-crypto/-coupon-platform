@@ -1,6 +1,7 @@
 // ============================================================
-// ROBOTS.TXT الديناميكي — يمنع فهرسة لوحة التحكم والـ API
-// ويسمح بكل شي تاني، ويشير لمكان الـ sitemap تلقائيًا.
+// ROBOTS.TXT الديناميكي — يمنع زحف الـ API ويسمح بكل شي تاني.
+// /admin مو محجوبة هون قصدًا: هي محمية بتسجيل الدخول وعليها noindex، والحجب
+// بـ robots كان يمنع جوجل يقرأ الـ noindex فظهرت /admin بنتائج البحث (ديسمبر 2026).
 // ============================================================
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
@@ -26,14 +27,14 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        disallow: ["/admin", "/api"],
+        disallow: ["/api"],
         // صور شعارات المتاجر مسار عام تُعرض داخل صفحات المتاجر،
         // فنسمح لـ Google بجلبها بدون فتح باقي مسارات API.
         allow: ["/", "/api/store-logo/"],
       },
       ...AI_CRAWLER_USER_AGENTS.map((userAgent) => ({
         userAgent,
-        disallow: ["/admin", "/api"],
+        disallow: ["/api"],
         // صور شعارات المتاجر مسار عام تُعرض داخل صفحات المتاجر،
         // فنسمح لـ Google بجلبها بدون فتح باقي مسارات API.
         allow: ["/", "/api/store-logo/"],

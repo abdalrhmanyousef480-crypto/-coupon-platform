@@ -170,10 +170,10 @@ test("page redirects use permanent 308 and temporary 307 rather than ignoring th
 });
 test("every robots group retains the admin/API exclusions and sitemap declaration", () => {
   const policy = robots();
-  assert.equal(policy.sitemap, `${SITE_URL}/sitemap.xml`);
+  assert.deepEqual(policy.sitemap, [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/feed.xml`]);
   for (const rule of Array.isArray(policy.rules) ? policy.rules : [policy.rules]) {
     assert.deepEqual(rule.allow, ["/", "/api/store-logo/"]);
-    assert.deepEqual(rule.disallow, ["/admin", "/api"]);
+    assert.deepEqual(rule.disallow, ["/api"]);
   }
 });
 test("sitemap keeps zero-coupon stores and safely falls back from invalid canonicals", async () => {
