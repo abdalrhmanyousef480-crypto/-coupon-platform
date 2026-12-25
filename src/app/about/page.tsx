@@ -61,7 +61,7 @@ export default async function AboutPage() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
             <div
               className="absolute inset-0"
-              style={{ backgroundImage: "radial-gradient(rgba(20,33,61,0.07) 1px, transparent 1px)", backgroundSize: "26px 26px" }}
+              style={{ backgroundImage: "radial-gradient(rgb(var(--c-primary-fg) / 0.07) 1px, transparent 1px)", backgroundSize: "26px 26px" }}
             />
             <div className="absolute -top-32 start-1/2 h-[440px] w-[440px] -translate-x-1/2 rounded-full bg-primary/[0.06] blur-3xl" />
             <div className="absolute top-4 end-[8%] h-72 w-72 rounded-full bg-accent/[0.10] blur-3xl" />
@@ -172,7 +172,7 @@ export default async function AboutPage() {
         </Section>
 
         {/* ---------- TRUST / STATS BAND ---------- */}
-        <section className="relative overflow-hidden bg-primary py-20 text-white">
+        <section className="relative overflow-hidden bg-primary py-20 text-white dark:bg-surface">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
             <div className="absolute -top-24 end-[10%] h-72 w-72 rounded-full bg-accent/[0.15] blur-3xl" />
             <div className="absolute -bottom-24 start-[8%] h-72 w-72 rounded-full bg-white/[0.05] blur-3xl" />

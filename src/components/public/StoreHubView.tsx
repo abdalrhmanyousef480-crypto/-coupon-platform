@@ -181,7 +181,7 @@ export function StoreHubView({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SiteHeader locale={locale} />
       <main className="bg-bg">
-        <section className="bg-primary text-white">
+        <section className="bg-primary text-white dark:bg-surface-alt">
           <div className="max-w-container mx-auto px-5 pb-20 pt-6 md:pb-24 md:pt-8">
             <div className="[&_a]:text-white/75 [&_a:hover]:text-white [&_*]:text-white/90">
               <Breadcrumbs items={[
@@ -191,7 +191,7 @@ export function StoreHubView({
               ]} />
             </div>
             <div className="mt-2 flex items-start gap-4 md:gap-5">
-              <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-lg bg-surface p-2 md:h-24 md:w-24">
+              <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-lg bg-white p-2 md:h-24 md:w-24">
                 <StoreLogoCss name={store.name} logoUrl={store.logoUrl} size={64} className="h-full w-full rounded-md" />
               </div>
               <div className="min-w-0">

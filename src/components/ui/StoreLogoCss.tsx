@@ -31,7 +31,7 @@ export function StoreLogoCss({ name, logoUrl, size, className }: Props) {
   const official = logoUrl.startsWith("/api/store-logo/");
   const src = PROXIED.test(logoUrl) ? `/images/logo?w=${Math.min(256, Math.round(size * 3))}&src=${encodeURIComponent(logoUrl)}` : logoUrl;
   return (
-    <div role="img" aria-label={name} className={cn("relative bg-surface-alt overflow-hidden shrink-0", className)}>
+    <div role="img" aria-label={name} className={cn("relative bg-logo overflow-hidden shrink-0", className)}>
       <div
         aria-hidden="true"
         className={cn("absolute bg-center bg-no-repeat", official ? "inset-1.5 bg-contain" : "inset-0 bg-cover")}
