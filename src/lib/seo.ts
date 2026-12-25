@@ -88,10 +88,10 @@ export function fitDescription(text: string, max = 155): string {
 function padArabicDescription(text: string): string {
   const base = clean(text);
   if (!base || base.length >= SHORT_DESC_MIN) return base;
-  const joined = `${/[.!؟?،:؛]$/.test(base) ? base : `${base}.`} ${DESC_TAIL}`;
-  if (joined.length <= DESC_MAX) return joined;
-  const cut = joined.slice(0, DESC_MAX);
-  return cut.slice(0, Math.max(cut.lastIndexOf(" "), base.length)).trim();
+  const closed = /[.!؟?…]$/.test(base) ? base : `${base.replace(/[،:؛]$/, "")}.`;
+  // Add a closing sentence only when it fits whole: a cut tail looked broken in Google.
+  const tail = [DESC_TAIL, "راجع الشروط قبل الدفع."].find((t) => closed.length + 1 + t.length <= DESC_MAX);
+  return tail ? `${closed} ${tail}` : closed;
 }
 
 // ------------------------------------------------------------
