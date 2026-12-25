@@ -1,0 +1,21 @@
+name: tmp visibility audit (read-only)
+on:
+  push:
+    branches: [tmp/visibility-audit]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: mkdir -p /tmp/t/out && cp scripts/tmp-visibility-audit.mjs /tmp/t/a.mjs && cd /tmp/t && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps chromium >/dev/null && node a.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: /tmp/t/out
+          retention-days: 1
