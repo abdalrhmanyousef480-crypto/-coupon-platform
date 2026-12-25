@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Search, Menu, X } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { getTranslator } from "@/lib/i18n";
+import { ThemeToggle } from "@/components/public/ThemeToggle";
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const t = getTranslator(locale);
@@ -64,7 +65,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2.5 ms-auto">
+          <div className="flex items-center gap-1 md:gap-2.5 ms-auto">
             <form
               action={`${prefix}/coupons`}
               className="hidden md:flex items-center gap-2 px-4 py-2 rounded-full border border-border-strong text-ink-muted text-sm min-w-[200px] focus-within:border-ink-faint transition-colors"
@@ -85,6 +86,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               />
             </form>
           
+            <ThemeToggle />
             <button
               onClick={() => setMobileOpen(true)}
               className="md:hidden w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-alt transition-colors"

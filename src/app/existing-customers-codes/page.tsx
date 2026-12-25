@@ -43,7 +43,7 @@ export default function ExistingCustomersCodesPage() {
 
         <section className="relative overflow-hidden py-14 text-center md:py-20">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-            <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(rgba(20,33,61,0.07) 1px, transparent 1px)", backgroundSize: "26px 26px" }} />
+            <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(rgb(var(--c-primary-fg) / 0.07) 1px, transparent 1px)", backgroundSize: "26px 26px" }} />
             <div className="absolute top-4 end-[8%] h-64 w-64 rounded-full bg-accent/[0.10] blur-3xl" />
             <div className="absolute -bottom-16 start-[6%] h-56 w-56 rounded-full bg-primary/[0.05] blur-3xl" />
           </div>

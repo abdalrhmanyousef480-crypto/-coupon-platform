@@ -7,6 +7,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { Toaster } from "sonner";
 import { AnalyticsGuard } from "@/components/AnalyticsGuard";
 import { NavProgress } from "@/components/public/NavProgress";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 // adjustFontFallback: false — تعطيل خط next/font المحلي التلقائي (Arial على ويندوز).
 // هالخط الاحتياطي ما بيقيّد unicode-range، فبيلتقط النص العربي قبل ما يوصل
@@ -54,8 +55,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   const jsonLd = [websiteJsonLd("ar"), organizationJsonLd("ar", sameAs)];
   return (
-    <html lang="ar" dir="rtl" className={`${jakarta.variable} ${inter.variable} ${mono.variable} ${tajawal.variable} ${codeFont.variable}`}>
+    // suppressHydrationWarning: THEME_INIT_SCRIPT may add `dark` to <html> before React loads.
+    <html lang="ar" dir="rtl" suppressHydrationWarning className={`${jakarta.variable} ${inter.variable} ${mono.variable} ${tajawal.variable} ${codeFont.variable}`}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="alternate" type="application/atom+xml" title="آخر التحديثات — كوبون نور" href="/feed.xml" />
         <script
           type="application/ld+json"

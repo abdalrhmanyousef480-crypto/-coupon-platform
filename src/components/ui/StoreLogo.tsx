@@ -43,7 +43,7 @@ export function StoreLogo({ name, logoUrl, size, className, imgClassName, priori
     const viaProxy = LOGO_PROXY_RE.test(logoUrl);
     const src = viaProxy ? `/images/logo?w=${Math.min(256, Math.round(size * 3))}&src=${encodeURIComponent(logoUrl)}` : logoUrl;
     return (
-      <div role="img" aria-label={name} className={cn("relative bg-surface-alt overflow-hidden shrink-0", className)}>
+      <div role="img" aria-label={name} className={cn("relative bg-logo overflow-hidden shrink-0", className)}>
         <div
           aria-hidden="true"
           className={cn("absolute bg-center bg-no-repeat", official ? "inset-1.5 bg-contain" : "inset-0 bg-cover", imgClassName)}
@@ -56,7 +56,7 @@ export function StoreLogo({ name, logoUrl, size, className, imgClassName, priori
   // المتاجر الجديدة فقط تستخدم مسار الشعار الرسمي الداخلي وتُعرض كاملة بدون قص.
   if (logoUrl.startsWith("/api/store-logo/")) {
     return (
-      <div className={cn("relative bg-surface-alt overflow-hidden shrink-0", className)}>
+      <div className={cn("relative bg-logo overflow-hidden shrink-0", className)}>
         <img
           src={logoUrl}
           alt={name}
@@ -75,7 +75,7 @@ export function StoreLogo({ name, logoUrl, size, className, imgClassName, priori
   if (LOGO_PROXY_RE.test(logoUrl)) {
     const w = Math.min(256, Math.round(size * 3));
     return (
-      <div className={cn("relative bg-surface-alt overflow-hidden shrink-0", className)}>
+      <div className={cn("relative bg-logo overflow-hidden shrink-0", className)}>
         <img
           src={`/images/logo?w=${w}&src=${encodeURIComponent(logoUrl)}`}
           alt={name}

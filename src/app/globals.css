@@ -23,7 +23,7 @@ h1, h2, h3, h4 {
 }
 
 :focus-visible {
-  outline: 2px solid theme("colors.accent.DEFAULT");
+  outline: 2px solid theme("textColor.accent.DEFAULT");
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -97,6 +97,9 @@ h1, h2, h3, h4 {
   }
   .animate-coupon-pop { animation: coupon-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 }
+
+/* The admin panel resets the palette to light (tailwind.config.ts); its inherited text color must follow. */
+.admin-shell { @apply bg-bg text-ink; }
 
 /* Admin data tables */
 .data-table { @apply w-full text-sm border-collapse; }

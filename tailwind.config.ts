@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 // ============================================================
 // DESIGN SYSTEM — نفس المبادئ اللي اعتمدناها بالنسخة الأولى:
@@ -6,6 +7,50 @@ import type { Config } from "tailwindcss";
 // هون، وكل مكون بالموقع (أزرار، بطاقات، حقول إدخال) يسحب من هاي
 // القيم فقط — ما فيه لون أو radius "طالع من فراغ" بأي مكون.
 // ============================================================
+
+// ------------------------------------------------------------
+// الألوان = متغيرات CSS بقيمتين (فاتح/داكن)، فنفس الكلاس (bg-surface، text-primary…)
+// يتبدّل لحاله لما ينضاف `dark` على <html> — ما في داعي لكلاسات dark: بالمكونات.
+// «fg» = اللون كنص/حدود/أيقونة، وبدونها = خلفية عليها نص أبيض. بالفاتح متطابقين،
+// وبالداكن لازم يختلفوا (العنوان الكحلي يصير فاتح، والزر الكحلي يبقى كحلي).
+// ------------------------------------------------------------
+const LIGHT: Record<string, string> = {
+  primary: "#14213D", "primary-hover": "#1E2E52", "primary-fg": "#14213D",
+  accent: "#CD3018", "accent-hover": "#B62B16", "accent-fg": "#CD3018", "accent-soft": "#FDEEEB",
+  surface: "#FFFFFF", "surface-alt": "#F4F3EF", bg: "#FAFAF8",
+  ink: "#1A1D29", "ink-muted": "#686F7D", "ink-faint": "#6D7787",
+  border: "#E7E5E0", "border-strong": "#D8D6CF",
+  success: "#0C7E46", "success-fg": "#0C7E46", "success-soft": "#E7F6EE",
+  warning: "#D97706", "warning-fg": "#D97706", "warning-soft": "#FEF3E2",
+  danger: "#DC2626", "danger-fg": "#DC2626", "danger-soft": "#FDECEC",
+};
+const DARK: Record<string, string> = {
+  ...LIGHT,
+  primary: "#22315A", "primary-hover": "#2C3E70", "primary-fg": "#F1F4FB",
+  "accent-hover": "#DB3A21", "accent-fg": "#FF8B75", "accent-soft": "#3A2029",
+  surface: "#161E33", "surface-alt": "#1F2942", bg: "#0E1424",
+  ink: "#E4E8F2", "ink-muted": "#A9B2C6", "ink-faint": "#98A2B8",
+  border: "#2A3553", "border-strong": "#3D4A70",
+  "success-fg": "#4CD38E", "success-soft": "#12332A",
+  "warning-fg": "#F5B04C", "warning-soft": "#382A14",
+  "danger-fg": "#FF9090", "danger-soft": "#3B1D26",
+};
+const toVars = (palette: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(palette).map(([name, hex]) => [
+      `--c-${name}`,
+      [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" "),
+    ]),
+  );
+const c = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
+// النص والحدود والـ ring تستخدم نسخة fg من الألوان القوية.
+const FOREGROUND = {
+  primary: { DEFAULT: c("primary-fg"), hover: c("primary-fg") },
+  accent: { DEFAULT: c("accent-fg"), hover: c("accent-fg"), soft: c("accent-soft") },
+  success: { DEFAULT: c("success-fg"), soft: c("success-soft") },
+  warning: { DEFAULT: c("warning-fg"), soft: c("warning-soft") },
+  danger: { DEFAULT: c("danger-fg"), soft: c("danger-soft") },
+};
 
 const config: Config = {
   darkMode: "class",
@@ -17,8 +62,8 @@ const config: Config = {
     extend: {
       colors: {
         primary: {
-          DEFAULT: "#14213D",
-          hover: "#1E2E52",
+          DEFAULT: c("primary"),
+          hover: c("primary-hover"),
         },
         // accent/success/ink-muted/ink-faint darkened from their original values
         // (#E8543E, #0F9D58, #6B7280, #9CA3AF) — those failed WCAG AA 4.5:1 in a
@@ -27,28 +72,35 @@ const config: Config = {
         // in between 2.5:1 and 4.35:1). Same hue/saturation, just darker — every
         // combo below is verified ≥4.5:1 against its actual paired background.
         accent: {
-          DEFAULT: "#CD3018",
-          hover: "#B62B16",
-          soft: "#FDEEEB",
+          DEFAULT: c("accent"),
+          hover: c("accent-hover"),
+          soft: c("accent-soft"),
         },
         surface: {
-          DEFAULT: "#FFFFFF",
-          alt: "#F4F3EF",
+          DEFAULT: c("surface"),
+          alt: c("surface-alt"),
         },
-        bg: "#FAFAF8",
+        bg: c("bg"),
+        // خلفية شعارات المتاجر: ثابتة بالوضعين، لأن شعارات كثيرة كتابتها سوداء وشفافة.
+        logo: "#F4F3EF",
         ink: {
-          DEFAULT: "#1A1D29",
-          muted: "#686F7D",
-          faint: "#6D7787",
+          DEFAULT: c("ink"),
+          muted: c("ink-muted"),
+          faint: c("ink-faint"),
         },
         border: {
-          DEFAULT: "#E7E5E0",
-          strong: "#D8D6CF",
+          DEFAULT: c("border"),
+          strong: c("border-strong"),
         },
-        success: { DEFAULT: "#0C7E46", soft: "#E7F6EE" },
-        warning: { DEFAULT: "#D97706", soft: "#FEF3E2" },
-        danger:  { DEFAULT: "#DC2626", soft: "#FDECEC" },
+        success: { DEFAULT: c("success"), soft: c("success-soft") },
+        warning: { DEFAULT: c("warning"), soft: c("warning-soft") },
+        danger:  { DEFAULT: c("danger"), soft: c("danger-soft") },
       },
+      textColor: FOREGROUND,
+      borderColor: FOREGROUND,
+      ringColor: FOREGROUND,
+      // ستارة القائمة (bg-ink/60) لازم تبقى غامقة بالوضعين.
+      backgroundColor: { ink: "rgb(10 13 24 / <alpha-value>)" },
       fontFamily: {
         display: ["var(--font-jakarta)", "var(--font-tajawal)", "sans-serif"],
         body: ["var(--font-inter)", "var(--font-tajawal)", "sans-serif"],
@@ -70,7 +122,15 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    plugin(({ addBase }) => {
+      addBase({
+        // لوحة التحكم تبقى فاتحة دائمًا حتى لو الموقع داكن.
+        ":root, .admin-shell": { ...toVars(LIGHT), colorScheme: "light" },
+        ".dark": { ...toVars(DARK), colorScheme: "dark" },
+      });
+    }),
+  ],
 };
 
 export default config;
