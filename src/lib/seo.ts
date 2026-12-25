@@ -297,6 +297,8 @@ function defaultCouponDescription(coupon: Coupon, store: Store, locale: Locale) 
     : (offer ? `${offer} من ${name}: ` : `عرض من ${name}: `);
   // الوصف الحر فيه أصلًا العبارة + الكود نفسه ← البادئة بتصير تكرار حرفي،
   // والكود لحاله كافي يميّزه عن وصف المتجر.
+  // (اسم المتجر بالوصف ممكن يختلف شوي: «آي هيرب» مقابل «iHerb - ايهيرب»).
+  if (validCode && desc.startsWith("كود خصم ") && desc.slice(0, 90).includes(validCode)) return fitDescription(desc);
   if (validCode && desc.includes(`كود خصم ${name}`) && desc.includes(validCode)) return fitDescription(desc);
 
   return fitDescription(`${prefix}${desc}`);
