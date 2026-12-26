@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Search, Menu, X } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { getTranslator } from "@/lib/i18n";
+import { NightGlow } from "@/components/public/NightGlow";
 import { ThemeToggle } from "@/components/public/ThemeToggle";
 
 export function SiteHeader({ locale }: { locale: Locale }) {
@@ -50,6 +51,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
 
   return (
     <>
+      <NightGlow />
       <header className="sticky top-0 z-40 bg-bg/90 backdrop-blur border-b border-border">
         <div className="max-w-container mx-auto px-5 md:px-8 h-[72px] flex items-center gap-6">
           <Link href={prefix || "/"} prefetch={false} className="flex items-center gap-2 font-display font-extrabold text-xl text-primary shrink-0">

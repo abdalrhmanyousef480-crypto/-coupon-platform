@@ -26,11 +26,12 @@ const LIGHT: Record<string, string> = {
 };
 const DARK: Record<string, string> = {
   ...LIGHT,
-  primary: "#22315A", "primary-hover": "#2C3E70", "primary-fg": "#F1F4FB",
-  accent: "#8C2240", "accent-hover": "#A32A4C", "accent-deep": "#4D1821", "accent-fg": "#F79BB0", "accent-soft": "#38202C",
-  surface: "#161E33", "surface-alt": "#1F2942", bg: "#0E1424",
-  ink: "#E4E8F2", "ink-muted": "#A9B2C6", "ink-faint": "#98A2B8",
-  border: "#2A3553", "border-strong": "#3D4A70",
+  // «المحل بالليل» (قرار المالك 26 ديسمبر 2026): نبيذي غامق دافي بدل الكحلي.
+  primary: "#4A2431", "primary-hover": "#5B2E3D", "primary-fg": "#FBF1F0",
+  accent: "#8A2540", "accent-hover": "#A23350", "accent-deep": "#0E0609", "accent-fg": "#F2A7B4", "accent-soft": "#3A1A25",
+  surface: "#24131A", "surface-alt": "#2A171E", bg: "#170B0F",
+  ink: "#EFE2E2", "ink-muted": "#C3ABAF", "ink-faint": "#AD9398",
+  border: "#40232D", "border-strong": "#6B3E4B",
   "success-fg": "#4CD38E", "success-soft": "#12332A",
   "warning-fg": "#F5B04C", "warning-soft": "#382A14",
   "danger-fg": "#FF9090", "danger-soft": "#3B1D26",
