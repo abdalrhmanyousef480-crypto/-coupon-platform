@@ -71,9 +71,9 @@ export default async function HomePage() {
       <RevealOnScroll />
       <main>
         {/* Hero + popular stores are one scene: the stores hang from a rope like swing tags. */}
-        <section className="overflow-hidden">
+        <section className="overflow-x-clip">
           {/* The paper is a separate layer: its cut corners and holes would otherwise clip the search suggestions. */}
-          <div className="relative z-10 mx-auto max-w-[820px] px-5 pb-11 md:pb-12">
+          <div className="relative z-20 mx-auto max-w-[820px] px-5 pb-11 md:pb-12">
             <div aria-hidden="true" className="night-lamp hidden dark:block" />
             {/* The sign hangs by one thread from a pin; the thread meets the paper's holes at 36.5% and 63.5%. */}
             <div aria-hidden="true" className="absolute inset-x-5 top-3 z-10">

@@ -15,6 +15,7 @@ import {
   couponsWhere,
   type PublicCouponWithStore,
 } from "@/lib/coupons-query";
+import { matchingCouponIds } from "@/lib/search-index";
 
 /** بحث حي: بيتجاوز نظام "5 كل مرة" بالكامل ويرجّع كل النتائج المطابقة
  *  دفعة وحدة (لحد SEARCH_RESULT_LIMIT). */
@@ -22,7 +23,7 @@ export async function searchCoupons(query: string): Promise<PublicCouponWithStor
   const term = query.trim();
   if (!term) return [];
   return db.coupon.findMany({
-    where: couponsWhere(term),
+    where: { ...couponsWhere(), id: { in: await matchingCouponIds(term) } },
     orderBy: COUPON_PRIORITY_ORDER,
     include: COUPON_INCLUDE,
     take: SEARCH_RESULT_LIMIT,

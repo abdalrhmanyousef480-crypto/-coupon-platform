@@ -2,10 +2,7 @@
 
 import { useState } from "react";
 import { Search } from "lucide-react";
-
-/** Same letter shapes people mix when typing Arabic store names. */
-const normalize = (text: string) =>
-  text.toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u0652]/g, "").trim();
+import { normalizeArabic as normalize } from "@/lib/normalize-arabic";
 
 /** Every ticket is in the HTML from the start (links stay crawlable); search and «show more» only hide rows. */
 export function TicketList({ items, searchLabel, initial = 12, gridClassName = "gap-3 lg:grid-cols-2 lg:gap-5" }: {

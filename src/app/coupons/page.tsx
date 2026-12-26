@@ -8,6 +8,7 @@ import { buildMetadata, collectionPageJsonLd, SITE_URL } from "@/lib/seo";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { PageBand } from "@/components/public/PageBand";
+import { matchingCouponIds } from "@/lib/search-index";
 import { CouponsExplorer } from "@/components/public/CouponsExplorer";
 import {
   COUPONS_PAGE_SIZE,
@@ -115,7 +116,7 @@ export default async function CouponsPage({
     // وضع البحث: كل النتائج المطابقة دفعة وحدة (لحد SEARCH_RESULT_LIMIT)،
     // بدون ترقيم صفحات — سلوك موجود أصلًا، بدون تغيير.
     initialCoupons = await db.coupon.findMany({
-      where: couponsWhere(initialQuery),
+      where: { ...couponsWhere(), id: { in: await matchingCouponIds(initialQuery) } },
       orderBy: COUPON_PRIORITY_ORDER,
       include: COUPON_INCLUDE,
       take: SEARCH_RESULT_LIMIT,
