@@ -75,7 +75,7 @@ export function TagRail({ children, count }: { children: React.ReactNode; count:
   }, []);
 
   return (
-    <ul ref={railRef} className="tag-rail relative mx-auto flex max-w-container justify-between gap-4 overflow-x-auto px-5 pb-16 md:gap-6 md:overflow-visible md:pb-24">
+    <ul ref={railRef} className="tag-rail relative mx-auto flex max-w-container justify-between gap-4 overflow-x-auto px-5 pb-16 md:gap-7 md:overflow-visible md:pb-14">
       {/* On phones the rope is as long as the swipeable row (136px tags + 16px gaps + padding). */}
       <li aria-hidden="true" style={{ "--rope": `${count * 152 + 24}px` } as React.CSSProperties} className="pointer-events-none absolute start-0 top-0 w-[var(--rope)] md:w-full">
         <svg viewBox={`0 0 1000 ${ROPE_HEIGHT}`} preserveAspectRatio="none" fill="none" height={ROPE_HEIGHT} className="block w-full stroke-primary stroke-[3] dark:stroke-border-strong">

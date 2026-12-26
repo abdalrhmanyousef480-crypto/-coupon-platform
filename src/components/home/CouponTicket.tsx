@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { ShieldCheck } from "lucide-react";
-import { cn, copyToClipboard, expiryLabel } from "@/lib/utils";
+import { cn, copyToClipboard, expiryLabel, shortArabicName } from "@/lib/utils";
 import { trackCouponClick } from "@/lib/actions";
 import { trackEvent } from "@/lib/analytics";
 import { getTranslator } from "@/lib/i18n";
@@ -51,7 +51,7 @@ export function CouponTicket({ coupon, store }: Props) {
         <StoreLogo name={store.name} logoUrl={store.logoUrl} size={76} className="h-[60px] w-[60px] rounded-sm md:h-[76px] md:w-[76px]" />
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-base font-extrabold leading-snug text-primary md:text-xl md:leading-snug">
-            <span className="truncate">{store.name}</span>
+            <span className="truncate">{shortArabicName(store.name)}</span>
             {coupon.isVerified && coupon.manuallyVerifiedAt && (
               <><ShieldCheck className="h-4 w-4 shrink-0 text-success" aria-hidden="true" /><span className="sr-only">{t("coupon.verified")}</span></>
             )}

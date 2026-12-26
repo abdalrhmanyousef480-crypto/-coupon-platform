@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { storeHubPath } from "@/lib/store-hub";
+import { shortArabicName } from "@/lib/utils";
 import { ropeY } from "@/lib/rope";
 import { StoreLogo } from "@/components/ui/StoreLogo";
 
@@ -29,7 +30,7 @@ export function StoreTag({
         <span className="tag-shadow block">
           <span className={`tag-paper block px-3 pb-4 pt-9 text-center md:px-4 md:pb-5 md:pt-11 ${paper}`}>
             <StoreLogo name={store.name} logoUrl={store.logoUrl} size={85} priority={index < 3} className="aspect-square w-full rounded-sm" />
-            <span className={`mt-3 block text-[15px] font-extrabold leading-snug md:text-base ${tinted ? "" : "text-primary"}`}>{store.name}</span>
+            <span className={`mt-3 block text-[15px] font-extrabold leading-snug md:text-base ${tinted ? "" : "text-primary"}`}>{shortArabicName(store.name)}</span>
             <span className={`mt-0.5 block text-[13px] ${tinted ? "" : "text-ink-muted"}`}>{couponCount} {countLabel}</span>
           </span>
         </span>

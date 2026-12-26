@@ -23,8 +23,8 @@ export function HomeArticle({ article, lead }: Props) {
           )}
         </div>
         <div className={cn("min-w-0", lead && "mt-5")}>
-          <h3 className={cn("font-extrabold transition-colors group-hover:text-accent", lead ? "text-2xl leading-snug md:text-[34px] md:leading-snug" : "text-[17px] leading-snug md:text-xl md:leading-snug")}>{article.titleAr}</h3>
-          <p className={cn("mt-2 line-clamp-2 leading-relaxed text-ink-muted", lead ? "text-[15px] md:text-[17px]" : "text-[13.5px]")}>{article.excerptAr}</p>
+          <h3 className={cn("font-extrabold transition-colors group-hover:text-accent", lead ? "text-2xl leading-snug md:text-[27px] md:leading-snug" : "text-[17px] leading-snug md:text-xl md:leading-snug")}>{article.titleAr}</h3>
+          <p className={cn("mt-2 line-clamp-2 leading-relaxed text-ink-muted", lead ? "text-[15px] md:text-base" : "text-[13.5px]")}>{article.excerptAr}</p>
           <p className="mt-2 flex gap-3 text-[13px] text-ink-faint">
             {article.publishedAt && <span>{formatDate(article.publishedAt, "ar")}</span>}
             <span>{readingTime(article.contentAr, "ar")}</span>

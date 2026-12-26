@@ -100,3 +100,10 @@ export function getAvatarColor(seed: string): string {
   }
   return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
 }
+
+/** "Namshi - نمشي" / "ترينديول | Trendyol" → the Arabic half, for tight spots.
+ *  The full name stays in the logo's alt text. */
+export function shortArabicName(name: string): string {
+  const parts = name.split(/[|｜(]|\s-\s/).map((part) => part.trim()).filter(Boolean);
+  return parts.find((part) => /[\u0600-\u06FF]/.test(part)) ?? parts[0] ?? name;
+}

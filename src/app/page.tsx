@@ -70,7 +70,7 @@ export default async function HomePage() {
         {/* Hero + popular stores are one scene: the stores hang from a rope like swing tags. */}
         <section className="overflow-hidden">
           {/* The paper is a separate layer: its cut corners and holes would otherwise clip the search suggestions. */}
-          <div className="relative z-10 mx-auto max-w-[920px] px-5 pb-11 md:pb-16">
+          <div className="relative z-10 mx-auto max-w-[820px] px-5 pb-11 md:pb-12">
             {/* The sign hangs by one thread from a pin; the thread meets the paper's holes at 36.5% and 63.5%. */}
             <div aria-hidden="true" className="absolute inset-x-5 top-3 z-10">
               <svg viewBox="0 0 100 64" preserveAspectRatio="none" fill="none" height={64} className="block w-full stroke-primary stroke-[2.5] dark:stroke-border-strong">
@@ -78,17 +78,17 @@ export default async function HomePage() {
               </svg>
               <span className="absolute start-1/2 top-0 -ms-[7px] h-3.5 w-3.5 rounded-full bg-accent" />
             </div>
-            <div aria-hidden="true" className="tag-shadow absolute inset-x-5 bottom-11 top-14 md:bottom-16">
+            <div aria-hidden="true" className="tag-shadow absolute inset-x-5 bottom-11 top-14 md:bottom-12">
               <div className="hero-paper h-full bg-accent" />
             </div>
-            <div className="relative px-5 pb-8 pt-[100px] text-center text-white sm:px-8 md:px-16 md:pb-14 md:pt-[116px]">
+            <div className="relative px-5 pb-8 pt-[100px] text-center text-white sm:px-8 md:px-14 md:pb-10 md:pt-[104px]">
               <p className="text-base font-bold md:text-lg">{t("site.name")}</p>
               {/* One heading, broken where the sentence breathes: a big first line over a full-width second one. */}
-              <h1 className="mt-3 text-[min(7.4vw,46px)] font-extrabold leading-[1.25] tracking-normal text-white md:text-[64px] md:leading-[1.2]">
+              <h1 className="mt-3 text-[min(7.4vw,46px)] font-extrabold leading-[1.25] tracking-normal text-white md:text-[48px] md:leading-[1.2]">
                 <span className="block text-[1.85em] leading-[1.2] md:text-[1.6em]">{heroLead}</span>{" "}
                 <span className="block whitespace-nowrap">{heroRest}</span>
               </h1>
-              <p className="mx-auto mb-6 mt-3 max-w-lg text-balance text-base leading-relaxed md:mb-8 md:mt-5 md:max-w-2xl md:text-xl md:leading-relaxed">{t("hero.subtitle")}</p>
+              <p className="mx-auto mb-6 mt-3 max-w-lg text-balance text-base leading-relaxed md:mt-3 md:max-w-2xl md:text-lg md:leading-relaxed">{t("hero.subtitle")}</p>
               <div className="text-start"><HeroSearch /></div>
               {verifiedCouponCount > 0 && (
                 <p className="mt-5 flex items-center gap-2 justify-center text-[15px] font-medium">
@@ -100,7 +100,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mx-auto flex max-w-container items-baseline justify-between gap-4 px-5 pb-4">
-            <h2 className="text-[26px] font-extrabold md:text-4xl">{t("section.popularStores")}</h2>
+            <h2 className="text-[26px] font-extrabold md:text-[34px]">{t("section.popularStores")}</h2>
             <Link href="/stores" className="shrink-0 font-bold text-accent underline underline-offset-[6px]">{t("viewAll")}</Link>
           </div>
           <TagRail count={popularStores.length}>
@@ -150,7 +150,7 @@ export default async function HomePage() {
 
         {latestArticles.length > 0 && (
           <Section title={t("section.blog")} href="/blog" linkLabel={t("viewAll")} className="pt-0 md:pt-0">
-            <div className="grid gap-9 md:grid-cols-[1.45fr_1fr] md:grid-rows-2 md:gap-x-12 md:gap-y-8">
+            <div className="grid gap-9 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-12 md:gap-y-8">
               {latestArticles.map((article, i) => <HomeArticle key={article.id} article={article} lead={i === 0} />)}
             </div>
           </Section>
@@ -165,11 +165,11 @@ function Section({
   title, href, linkLabel, className, children,
 }: { title: string; href: string; linkLabel: string; className?: string; children: React.ReactNode }) {
   return (
-    <section className={cn("py-16 md:py-28", className)}>
+    <section className={cn("py-14 md:py-16", className)}>
       <div className="mx-auto max-w-container px-5">
-        <div className="mb-7 flex items-baseline justify-between gap-4 md:mb-12">
-          <h2 className="text-[26px] font-extrabold leading-tight md:text-[56px]">{title}</h2>
-          <Link href={href} className="shrink-0 font-bold text-accent underline underline-offset-[6px] md:text-lg">{linkLabel}</Link>
+        <div className="mb-7 flex items-baseline justify-between gap-4 md:mb-9">
+          <h2 className="text-[min(6.4vw,26px)] font-extrabold leading-tight md:text-[34px]">{title}</h2>
+          <Link href={href} className="shrink-0 font-bold text-accent underline underline-offset-[6px]">{linkLabel}</Link>
         </div>
         {children}
       </div>
