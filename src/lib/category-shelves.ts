@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 
-export interface ShelfStore { id: string; name: string; slug: string; logoUrl: string; hubCouponSlug: string | null }
+export interface ShelfStore { id: string; name: string; logoUrl: string }
 
 const PER_SHELF = 3;
 // Marketplaces such as Trendyol sit in ten categories; they say little about any one shelf.
@@ -19,7 +19,7 @@ export async function storesForCategoryShelves(categoryIds: string[]): Promise<R
       categories: { some: { categoryId: { in: categoryIds } } },
     },
     select: {
-      id: true, name: true, slug: true, logoUrl: true, hubCouponSlug: true, isFeatured: true,
+      id: true, name: true, slug: true, logoUrl: true, isFeatured: true,
       categories: { select: { categoryId: true } },
       coupons: { where: { isPublished: true }, select: { clickCount: true } },
     },
@@ -42,7 +42,7 @@ export async function storesForCategoryShelves(categoryIds: string[]): Promise<R
   for (const { id, stores } of candidates.sort((a, b) => a.stores.length - b.stores.length)) {
     const picked = stores.filter((s) => !used.has(s.id)).slice(0, PER_SHELF);
     picked.forEach((s) => used.add(s.id));
-    shelves[id] = picked.map(({ id: storeId, name, slug, logoUrl, hubCouponSlug }) => ({ id: storeId, name, slug, logoUrl, hubCouponSlug }));
+    shelves[id] = picked.map((s) => ({ id: s.id, name: s.name, logoUrl: s.logoUrl }));
   }
   return shelves;
 }
