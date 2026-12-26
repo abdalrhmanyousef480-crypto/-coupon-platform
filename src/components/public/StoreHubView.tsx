@@ -181,7 +181,7 @@ export function StoreHubView({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SiteHeader locale={locale} />
       <main className="bg-bg">
-        <section className="bg-primary text-white dark:bg-surface-alt">
+        <section className="bg-accent text-white dark:bg-surface-alt">
           <div className="max-w-container mx-auto px-5 pb-20 pt-6 md:pb-24 md:pt-8">
             <div className="[&_a]:text-white/75 [&_a:hover]:text-white [&_*]:text-white/90">
               <Breadcrumbs items={[
