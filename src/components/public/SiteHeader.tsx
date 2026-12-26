@@ -125,7 +125,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         onClick={(e) => { if (!(e.target as HTMLElement).closest("[data-menu-tag]")) setMobileOpen(false); }}
         className={`menu-drop fixed inset-0 z-[60] overflow-y-auto overflow-x-hidden overscroll-contain px-8 pb-8 md:hidden ${mobileOpen ? "is-open" : ""}`}
       >
-        <div className="menu-swing relative mx-auto max-w-[340px] pt-12">
+        <div className="menu-slide relative mx-auto max-w-[340px] pt-12">
           <span aria-hidden="true" className="absolute inset-x-0 top-0 z-10 mx-auto h-[78px] w-0.5 bg-white/70" />
           <div data-menu-tag className="tag-shadow">
             <div className="menu-paper bg-surface px-6 pb-6 pt-16 text-center">
