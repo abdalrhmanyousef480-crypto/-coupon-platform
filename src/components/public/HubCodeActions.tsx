@@ -15,25 +15,26 @@ interface HubCodeActionsProps {
   href: string;
   /** Card heading and status, shown above the code on the ticket. */
   children: React.ReactNode;
-  /** The page's main code is larger than the other codes. */
-  large?: boolean;
+  /** One part of a ticket that holds several codes: code and copy button side by side. */
+  joined?: boolean;
 }
 
 /**
  * The code as a tear-off ticket (same shape as the homepage tickets): the code
  * sits on a quiet plate and the burgundy stub copies it. After copying, the
  * stub turns into "تم النسخ" and a "go to store" link appears under the ticket.
+ * With several codes (`joined`) the page draws the ticket and each code is one part of it.
  * A deal without a code shows the store link straight away.
  */
-export function HubCodeActions({ couponId, code, storeName, href, children, large = false }: HubCodeActionsProps) {
+export function HubCodeActions({ couponId, code, storeName, href, children, joined = false }: HubCodeActionsProps) {
   const trimmed = code?.trim() || null;
   const [copied, setCopied] = useState(!trimmed);
   const boxRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
 
-  const maxSize = large ? 34 : 26;
+  const maxSize = joined ? 27 : 34;
   // Close to the fitted size on the server, so the code does not jump on load.
-  const startSize = trimmed ? Math.max(13, Math.min(maxSize, Math.floor(156 / (trimmed.length * 0.74)))) : maxSize;
+  const startSize = trimmed ? Math.max(13, Math.min(maxSize, Math.floor((joined ? 138 : 156) / (trimmed.length * 0.74)))) : maxSize;
 
   // Long codes shrink to fit on one line instead of being cut ("DGK08…").
   useLayoutEffect(() => {
@@ -84,20 +85,46 @@ export function HubCodeActions({ couponId, code, storeName, href, children, larg
     </a>
   );
 
+  const plate = (
+    <div className={`flex min-w-0 flex-1 items-center rounded-sm bg-surface-alt px-3 ${joined ? "h-[50px] md:h-[60px]" : "mt-3.5 h-[62px] md:h-[72px]"}`}>
+      <div ref={boxRef} className="flex min-w-0 flex-1 items-center justify-center overflow-hidden">
+        <span ref={textRef} dir="ltr" style={{ fontSize: startSize, letterSpacing: "0.05em" }} className="select-all whitespace-nowrap font-display font-extrabold leading-tight text-primary">
+          {trimmed}
+        </span>
+      </div>
+    </div>
+  );
+
+  if (joined) {
+    const button = "flex w-[136px] shrink-0 items-center justify-center gap-2 rounded-sm text-[15px] font-extrabold text-white md:w-[190px] md:text-[17px]";
+    return (
+      <div className="space-y-2.5">
+        {children}
+        {trimmed && (
+          <div className="flex gap-2.5">
+            {plate}
+            {copied ? (
+              <span className={`${button} bg-success`} role="status"><Check className="h-5 w-5" aria-hidden="true" /> تم النسخ</span>
+            ) : (
+              <button type="button" onClick={handleCopy} className={`${button} bg-accent transition-colors hover:bg-accent-hover`}>
+                <Copy className="h-5 w-5" aria-hidden="true" /> انسخ الكود
+              </button>
+            )}
+          </div>
+        )}
+        {copied && storeLink}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-3">
       {trimmed ? (
-        <div className={large ? "tag-shadow" : "drop-shadow-md"}>
+        <div className="tag-shadow">
           <div className="ticket ticket-hub flex rounded-md bg-surface">
-            <div className={`min-w-0 flex-1 ps-5 pe-[18px] md:ps-7 md:pe-8 ${large ? "py-5 md:py-7" : "py-4 md:py-5"}`}>
+            <div className="min-w-0 flex-1 py-5 pe-[18px] ps-5 md:py-7 md:pe-8 md:ps-7">
               {children}
-              <div className={`flex items-center rounded-sm bg-surface-alt px-3 ${large ? "mt-3.5 h-[62px] md:h-[72px]" : "mt-3 h-[52px]"}`}>
-                <div ref={boxRef} className="flex min-w-0 flex-1 items-center justify-center overflow-hidden">
-                  <span ref={textRef} dir="ltr" style={{ fontSize: startSize, letterSpacing: "0.05em" }} className="select-all whitespace-nowrap font-display font-extrabold leading-tight text-primary">
-                    {trimmed}
-                  </span>
-                </div>
-              </div>
+              <div className="flex">{plate}</div>
             </div>
             {copied ? (
               <span className="ticket-stub flex flex-col items-center justify-center gap-2.5 px-2 text-center text-base font-extrabold leading-snug text-white md:text-lg shrink-0 bg-success" role="status">
@@ -112,7 +139,7 @@ export function HubCodeActions({ couponId, code, storeName, href, children, larg
           </div>
         </div>
       ) : (
-        <div className={`rounded-md bg-surface p-5 md:p-7 ${large ? "shadow-lg" : "shadow-md"}`}>{children}<div className="mt-4">{storeLink}</div></div>
+        <div className="rounded-md bg-surface p-5 shadow-lg md:p-7">{children}<div className="mt-4">{storeLink}</div></div>
       )}
       {trimmed && copied && storeLink}
     </div>
