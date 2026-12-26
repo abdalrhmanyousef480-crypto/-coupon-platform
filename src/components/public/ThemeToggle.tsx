@@ -9,7 +9,7 @@ export function ThemeToggle() {
   function toggle() {
     const dark = document.documentElement.classList.toggle("dark");
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, dark ? "dark" : "light");
+      sessionStorage.setItem(THEME_STORAGE_KEY, dark ? "dark" : "light");
     } catch {}
   }
 
