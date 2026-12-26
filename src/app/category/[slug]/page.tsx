@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { storeHubPath, couponHubHref } from "@/lib/store-hub";
+import { storeHubPath } from "@/lib/store-hub";
 import { db } from "@/lib/db";
 import { getTranslator } from "@/lib/i18n";
 import { categoryMetadata, breadcrumbJsonLd, collectionPageJsonLd, faqJsonLd, buildCategoryFaqItems, SITE_URL, activePublishedCouponsWhere } from "@/lib/seo";
@@ -8,8 +8,11 @@ import { couponsInCategoryWhere, countCouponsByCategory } from "@/lib/category-c
 import { storesInCategoriesWhere } from "@/lib/store-categories";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
-import { CouponCard } from "@/components/public/CouponCard";
-import { StoreCard, ArticleCard } from "@/components/public/ContentCards";
+import { CouponTicket } from "@/components/home/CouponTicket";
+import { RibbonTitle } from "@/components/home/RibbonTitle";
+import { StoreTicket } from "@/components/home/StoreTicket";
+import { TicketList } from "@/components/public/TicketList";
+import { ArticleCard } from "@/components/public/ContentCards";
 import { FaqAccordion } from "@/components/public/FaqAccordion";
 import type { Metadata } from "next";
 
@@ -68,25 +71,42 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
     return redirectOrNotFound(`/category/${slug}`);
   }
 
+  const ticketStoreSelect = { id: true, name: true, slug: true, logoUrl: true, hubCouponSlug: true } as const;
+  const ticketCouponSelect = {
+    id: true, slug: true, type: true, code: true, discountLabel: true, titleAr: true, isVerified: true, manuallyVerifiedAt: true,
+    expiresAt: true, storeUrl: true, affiliateUrl: true,
+  } as const;
   const [coupons, stores, articles, couponCount, storeCount] = await Promise.all([
     db.coupon.findMany({
       where: couponsInCategoryWhere(category.id, { isPublished: true }),
-      take: 12,
-      include: { store: true },
-      orderBy: { createdAt: "desc" },
+      select: { ...ticketCouponSelect, store: { select: ticketStoreSelect } },
+      orderBy: [{ isTopCoupon: "desc" }, { clickCount: "desc" }, { createdAt: "desc" }],
     }),
     db.store.findMany({
       where: { ...storesInCategoriesWhere([category.id]), isPublished: true },
-      // Keep all published stores discoverable from their category, not just the first eight.
-      // The largest category currently has 32 stores, so this remains a bounded list.
       orderBy: { name: "asc" },
-      include: { _count: { select: { coupons: { where: { isPublished: true } } } } },
+      // الكود ممكن يكون مسجّل على تصنيف ثاني للمتجر — نعرضه هون كمان بدل قسيمة بلا كود.
+      select: { ...ticketStoreSelect, noindex: true, coupons: { where: { isPublished: true }, orderBy: { createdAt: "desc" }, take: 1, select: ticketCouponSelect } },
     }),
     db.article.findMany({ where: { categoryId: category.id, status: "PUBLISHED" }, take: 3 }),
     // عدد حقيقي كامل (مو محدود بـ take:12) — يُستخدم بالـ FAQ التوليدية تحت
     db.coupon.count({ where: couponsInCategoryWhere(category.id, { isPublished: true }) }),
     db.store.count({ where: { ...storesInCategoriesWhere([category.id]), isPublished: true } }),
   ]);
+
+  // قائمة وحدة: قسيمة لكل متجر (أقوى كود له)، وبعدها باقي متاجر التصنيف —
+  // فكل متاجر التصنيف مربوطة من الصفحة (قرار المالك 26 ديسمبر 2026: بدل 3 أقسام بأشكال مختلفة).
+  const seenStores = new Set<string>();
+  const ticketCoupons = coupons.filter((c) => !seenStores.has(c.store.id) && seenStores.add(c.store.id));
+  const otherStores = stores.filter((s) => !seenStores.has(s.id) && !s.noindex);
+  const ticketItems = [
+    ...ticketCoupons.map(({ store, ...coupon }) => ({
+      key: store.id, search: `${store.name} ${coupon.titleAr}`, node: <CouponTicket coupon={coupon} store={store} />,
+    })),
+    ...otherStores.map(({ coupons: [coupon], noindex: _noindex, ...store }) => ({
+      key: store.id, search: store.name, node: coupon ? <CouponTicket coupon={coupon} store={store} /> : <StoreTicket store={store} />,
+    })),
+  ];
 
   // تصنيفات ذات صلة: نفس المتاجر المشتركة مع هذا التصنيف (عبر جدول StoreCategory)،
   // مرتّبة بعدد المتاجر المشتركة تنازليًا — علاقة حقيقية من البيانات، مو عشوائية.
@@ -126,8 +146,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
     description: category.descriptionAr,
     url: `${SITE_URL}/category/${category.slug}`,
     itemUrls: Array.from(new Set([
-      ...coupons.map((c) => `${SITE_URL}${storeHubPath(c.store)}`),
-      ...stores.map((s) => `${SITE_URL}${storeHubPath(s)}`),
+      ...ticketCoupons.map((c) => `${SITE_URL}${storeHubPath(c.store)}`),
+      ...otherStores.map((s) => `${SITE_URL}${storeHubPath(s)}`),
     ])),
   });
 
@@ -138,22 +158,22 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbs, collection, faq].filter(Boolean)) }} />
       <SiteHeader locale={locale} />
-      <main>
-        <div className="border-b border-border bg-surface py-9">
+      <main className="overflow-x-clip">
+        <div className="bg-accent py-9 text-white dark:bg-surface-alt md:py-12">
           <div className="max-w-container mx-auto px-5">
-            <nav className="flex items-center gap-1.5 text-[13px] text-ink-muted mb-5">
-              <Link href="/" className="hover:text-primary transition-colors">الرئيسية</Link>
-              <span className="text-ink-faint">‹</span>
-              <Link href="/categories" className="hover:text-primary transition-colors">{t("nav.categories")}</Link>
-              <span className="text-ink-faint">‹</span>
-              <span aria-current="page" className="text-ink">{category.nameAr}</span>
+            <nav className="flex items-center gap-1.5 text-[13px] text-white/75 mb-5">
+              <Link href="/" className="hover:text-white transition-colors">الرئيسية</Link>
+              <span className="text-white/60">‹</span>
+              <Link href="/categories" className="hover:text-white transition-colors">{t("nav.categories")}</Link>
+              <span className="text-white/60">‹</span>
+              <span aria-current="page" className="text-white">{category.nameAr}</span>
             </nav>
-            <h1 className="text-2xl">{category.nameAr}</h1>
-            <p className="text-ink-muted text-sm mt-1.5 max-w-xl">{category.descriptionAr}</p>
+            <h1 className="text-[32px] font-extrabold text-white md:text-[44px]">{category.nameAr}</h1>
+            <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-white/85 md:text-base">{category.descriptionAr}</p>
             {/* فقرة ثانية بمحتوى حقيقي مشتق من نفس استعلامات الصفحة (couponCount/storeCount/أسماء
                 المتاجر) — مو نص مختلق — لتوسيع المحتوى الفريد بصفحات التصنيف الرقيقة أصلًا. */}
             {couponCount > 0 && (
-              <p className="text-ink-muted text-sm mt-2 max-w-xl">
+              <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-white/85 md:text-base">
                 {locale === "ar"
                   ? `نجمع لك حاليًا ${couponCount} كود خصم وعرض فعّال ${storeCount > 0 ? `من ${storeCount} متجر` : ""} في تصنيف ${category.nameAr}${
                       stores.length > 0 ? `، من ضمنهم ${stores.slice(0, 4).map((s) => s.name).join("، ")}` : ""
@@ -166,44 +186,16 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           </div>
         </div>
         <div className="max-w-container mx-auto px-5 py-9">
-          {coupons.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
-              {coupons.map((c) => (
-                <CouponCard key={c.id} coupon={c} store={c.store} locale={locale} />
-              ))}
-            </div>
-          )}
-
-          {stores.length > 0 && (
-            <div className="mb-10">
-              <h2 className="text-lg mb-4">{locale === "ar" ? "متاجر في هذا التصنيف" : "Stores in This Category"}</h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-                {stores.slice(0, 8).map((s) => <StoreCard key={s.id} store={s} couponCount={s._count.coupons} t={t} />)}
-              </div>
-            </div>
-          )}
-
-          {stores.length > 8 && (
-            <nav className="mb-10" aria-label={locale === "ar" ? `متاجر أخرى في تصنيف ${category.nameAr}` : `More stores in ${category.name}`}>
-              <h2 className="text-lg mb-4">{locale === "ar" ? "متاجر أخرى في هذا التصنيف" : "More Stores in This Category"}</h2>
-              <div className="flex flex-wrap gap-2.5">
-                {stores.slice(8).map((s) => (
-                  <Link
-                    key={s.id}
-                    href={storeHubPath(s)}
-                    prefetch={false}
-                    className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-primary hover:text-primary transition-colors"
-                  >
-                    {s.name}
-                  </Link>
-                ))}
-              </div>
-            </nav>
+          {ticketItems.length > 0 && (
+            <section className="mb-14">
+              <div className="mb-6 flex"><RibbonTitle>متاجر في هذا التصنيف</RibbonTitle></div>
+              <TicketList items={ticketItems} searchLabel={`ابحث عن متجر في ${category.nameAr}`} />
+            </section>
           )}
 
           {articles.length > 0 && (
             <div className="mb-10">
-              <h2 className="text-lg mb-4">{t("section.blog")}</h2>
+              <h2 className="mb-4 text-[22px] font-extrabold md:text-[26px]">{t("section.blog")}</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {articles.map((a) => <ArticleCard key={a.id} article={a} locale={locale} />)}
               </div>
@@ -211,13 +203,13 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           )}
 
           <div className="max-w-2xl">
-            <h2 className="text-lg mb-4">{locale === "ar" ? `أسئلة شائعة حول ${category.nameAr}` : `FAQ about ${category.nameAr}`}</h2>
+            <h2 className="mb-4 text-[22px] font-extrabold md:text-[26px]">{locale === "ar" ? `أسئلة شائعة حول ${category.nameAr}` : `FAQ about ${category.nameAr}`}</h2>
             <FaqAccordion items={faqItems} />
           </div>
 
           {purchaseTips && (
             <section className="mt-10 max-w-2xl" aria-labelledby="category-purchase-tips-title">
-              <h2 id="category-purchase-tips-title" className="text-lg mb-4">{purchaseTips.heading}</h2>
+              <h2 id="category-purchase-tips-title" className="mb-4 text-[22px] font-extrabold md:text-[26px]">{purchaseTips.heading}</h2>
               {purchaseTips.paragraphs.map((paragraph, index) => (
                 <p key={index} className="mb-3 text-sm leading-relaxed text-ink-muted">{paragraph}</p>
               ))}
@@ -226,7 +218,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
 
           {relatedCategories.length > 0 && (
             <div className="mt-10">
-              <h2 className="text-lg mb-4">{locale === "ar" ? "تصنيفات ذات صلة" : "Related Categories"}</h2>
+              <h2 className="mb-4 text-[22px] font-extrabold md:text-[26px]">{locale === "ar" ? "تصنيفات ذات صلة" : "Related Categories"}</h2>
               <div className="flex flex-wrap gap-2.5">
                 {relatedCategories.map((c) => (
                   <Link
