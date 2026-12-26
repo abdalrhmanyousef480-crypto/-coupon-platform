@@ -91,6 +91,7 @@ h1, h2, h3, h4 {
     clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%, 0 20px);
     mask: radial-gradient(circle 6px at 50% 17px, transparent 96%, #000);
   }
+  .ribbon { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 16px 50%); }
   .hero-paper {
     clip-path: polygon(34px 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%, 0 34px);
     mask: radial-gradient(circle 8px at 29.8% 20px, transparent 96%, #000) right / 52% 100% no-repeat,
@@ -150,9 +151,9 @@ h1, h2, h3, h4 {
 @keyframes rv-plank   { from { transform: scaleX(0); } }
 @keyframes rv-pop     { 0% { opacity: 0; transform: scale(0.3); } 65% { opacity: 1; transform: scale(1.09); } }
 @keyframes rv-curtain { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
-@keyframes rv-draw    { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes rv-unroll  { from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%, 100% 50%); } }
 
-[data-state="waiting"]:is([data-reveal="ticket"], [data-reveal="store"], [data-reveal="tag"], [data-reveal="shelf"], [data-reveal="article"], [data-reveal="thread"]) { opacity: 0; }
+[data-state="waiting"]:is([data-reveal="ticket"], [data-reveal="store"], [data-reveal="tag"], [data-reveal="shelf"], [data-reveal="article"], [data-reveal="ribbon"]) { opacity: 0; }
 [data-state="in"] { --d: var(--reveal-delay, 0ms); }
 [data-state="in"][data-reveal="ticket"] { animation: rv-pull 0.55s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both; }
 [data-state="in"][data-reveal="store"]  { animation: rv-pop 0.5s ease-out var(--d) both; }
@@ -166,5 +167,5 @@ h1, h2, h3, h4 {
 [data-state="in"][data-reveal="article"] { animation: rv-fade 0.35s ease-out var(--d) both; }
 [data-state="in"] [data-part="image"]   { animation: rv-curtain 0.7s cubic-bezier(0.65, 0, 0.35, 1) var(--d) both; }
 [data-state="in"] [data-part="image"] + div { animation: rv-rise 0.5s ease-out calc(var(--d) + 280ms) both; }
-[data-state="in"][data-reveal="thread"] path   { stroke-dasharray: 1; animation: rv-draw 0.7s ease-out calc(var(--d) + 150ms) both; }
-[data-state="in"][data-reveal="thread"] circle { transform-box: fill-box; transform-origin: center; animation: rv-pop 0.35s ease-out var(--d) both; }
+[data-state="in"][data-reveal="ribbon"] .ribbon { animation: rv-unroll 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both; }
+[data-state="in"][data-reveal="ribbon"] h2 { animation: rv-fade 0.4s ease-out calc(var(--d) + 200ms) both; }
