@@ -7,14 +7,14 @@ import {
   SITE_URL, SITE_NAME, COUPON_IMAGE_VERSION, breadcrumbJsonLd, faqJsonLd, offerJsonLd, howToJsonLd,
   storeBrandName, storeHeading, isExpired, storeInfoJsonLd,
 } from "@/lib/seo";
-import { couponAnchorId, pickHubImage, storePrefersCouponImage } from "@/lib/store-hub";
+import { couponAnchorId, pickHubImage, storeHubPath, storePrefersCouponImage } from "@/lib/store-hub";
 import { couponImageSrc } from "@/lib/coupon-image";
 import { formatDate } from "@/lib/utils";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { FaqAccordion } from "@/components/public/FaqAccordion";
-import { StoreCard } from "@/components/public/ContentCards";
+import { RibbonTitle } from "@/components/home/RibbonTitle";
 import { MerchantReferences } from "@/components/public/MerchantReferences";
 import { StoreLogoCss } from "@/components/ui/StoreLogoCss";
 import { HubCodeActions } from "@/components/public/HubCodeActions";
@@ -180,9 +180,9 @@ export function StoreHubView({
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SiteHeader locale={locale} />
-      <main className="bg-bg">
+      <main className="overflow-x-clip bg-bg">
         <section className="bg-accent text-white dark:bg-surface-alt">
-          <div className="max-w-container mx-auto px-5 pb-20 pt-6 md:pb-24 md:pt-8">
+          <div className="max-w-container mx-auto px-5 pb-7 pt-6 md:pb-10 md:pt-8">
             <div className="[&_a]:text-white/75 [&_a:hover]:text-white [&_*]:text-white/90">
               <Breadcrumbs items={[
                 { label: t("nav.stores"), href: "/stores" },
@@ -190,12 +190,18 @@ export function StoreHubView({
                 { label: store.name },
               ]} />
             </div>
-            <div className="mt-2 flex items-start gap-4 md:gap-5">
-              <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-lg bg-white p-2 md:h-24 md:w-24">
-                <StoreLogoCss name={store.name} logoUrl={store.logoUrl} size={64} className="h-full w-full rounded-md" />
+            <div className="flex items-center gap-4 md:gap-6">
+              {/* The store's logo as a swing tag, like the popular stores on the homepage. */}
+              <div className="relative shrink-0 pt-6 md:pt-8">
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 z-10 mx-auto h-10 w-0.5 bg-white/60 md:h-12" />
+                <div className="tag-shadow">
+                  <div className="tag-paper w-[92px] bg-logo px-2 pb-2 pt-7 md:w-[120px] md:px-2.5 md:pb-2.5">
+                    <StoreLogoCss name={store.name} logoUrl={store.logoUrl} size={76} className="aspect-square w-full rounded-sm" />
+                  </div>
+                </div>
               </div>
-              <div className="min-w-0">
-                <h1 className="text-[26px] font-extrabold leading-tight text-white md:text-[40px]">
+              <div className="min-w-0 pt-6 md:pt-8">
+                <h1 className="text-[28px] font-extrabold leading-tight text-white md:text-[44px]">
                   {h1}
                   {heading.fullName && (
                     <span className="block text-base font-bold text-white/70 md:text-xl">{heading.fullName}</span>
@@ -209,12 +215,12 @@ export function StoreHubView({
                   className="text-[15px] leading-relaxed text-white/80 md:text-base" buttonClassName="text-white" />
               </div>
             )}
-            <div className="mt-5 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
               {codeCount > 0 && (
-                <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[13px] font-bold">{countLabel}</span>
+                <span className="text-sm font-bold">{countLabel}</span>
               )}
               {statusDate && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[13px] font-bold">
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   {lastVerifiedAt ? "تحقق يدوي" : "آخر تحديث"} · {formatDate(statusDate, locale)}
                 </span>
@@ -223,7 +229,7 @@ export function StoreHubView({
           </div>
         </section>
 
-        <div className="max-w-container mx-auto -mt-12 flex flex-wrap items-start gap-7 px-5 pb-16">
+        <div className="max-w-container mx-auto mt-6 flex md:mt-8 flex-wrap items-start gap-7 px-5 pb-16">
           <div className="min-w-0 flex-[999_1_560px] space-y-10">
             {primary ? (
               <CodeCard
@@ -242,12 +248,12 @@ export function StoreHubView({
 
             {/* The codes stay together: other codes sit right under the main one. */}
             {others.length > 0 && (
-              <section aria-labelledby="more-codes" className="!mt-6">
-                <div className="flex items-baseline justify-between">
-                  <h2 id="more-codes" className="text-xl font-extrabold text-primary md:text-2xl">كوبونات فعّالة أخرى</h2>
-                  <span className="text-sm font-bold text-ink-muted">{others.length === 1 ? "كود واحد" : others.length === 2 ? "كودان" : `${others.length} أكواد`}</span>
+              <section aria-labelledby="more-codes" className="!mt-8">
+                <div className="flex items-center justify-between gap-3">
+                  <RibbonTitle id="more-codes" wrap>كوبونات فعّالة أخرى</RibbonTitle>
+                  <span className="shrink-0 text-sm font-bold text-ink-muted">{others.length === 1 ? "كود واحد" : others.length === 2 ? "كودان" : `${others.length} أكواد`}</span>
                 </div>
-                <div className="mt-3 space-y-3">
+                <div className="mt-5 space-y-4">
                   {others.map((c) => (
                     <CodeCard key={c.id} store={store} coupon={c} heading={otherCardHeading(c)} brand={brand} href={destination(c)} />
                   ))}
@@ -257,9 +263,9 @@ export function StoreHubView({
 
             {/* Quick facts from the store's shopping info, under the last code. */}
             {primary && storeInfo && storeInfo.highlights.length > 0 && (
-              <ul aria-label={`مميزات التسوق من ${brand}`} className="!mt-4 flex flex-wrap gap-2">
+              <ul aria-label={`مميزات التسوق من ${brand}`} className="!mt-5 flex flex-wrap gap-x-5 gap-y-2">
                 {storeInfo.highlights.slice(0, 3).map((h) => (
-                  <li key={h} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-[13px] font-bold text-primary">
+                  <li key={h} className="inline-flex items-center gap-1.5 text-[14.5px] font-bold text-primary">
                     <BadgeCheck className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />{h}
                   </li>
                 ))}
@@ -269,10 +275,10 @@ export function StoreHubView({
             {images.main.length > 0 && (
               <section aria-label={`صورة كود خصم ${store.name}`} className="mx-auto max-w-[420px]">
                 {images.main.map((img, i) => (
-                  <figure key={img.url} className="rounded-lg border border-border bg-surface p-2.5">
+                  <figure key={img.url}>
                     <Image src={img.url} alt={img.alt} width={img.width} height={img.width} unoptimized loading={i === 0 ? "eager" : "lazy"}
-                      className="h-auto w-full rounded-md" />
-                    <figcaption className="px-1 pt-2 text-sm text-ink-muted">{img.alt}</figcaption>
+                      className="h-auto w-full rounded-md shadow-lg" />
+                    <figcaption className="px-1 pt-3 text-center text-sm text-ink-muted">{img.alt}</figcaption>
                   </figure>
                 ))}
               </section>
@@ -282,7 +288,7 @@ export function StoreHubView({
                 keeps it out of Google Images, so it never competes with the
                 coupon image above. */}
             {primary?.proofImageUrl && primary.proofCheckedAt && (
-              <section aria-labelledby="code-proof" className="mx-auto max-w-[420px] rounded-lg border border-border bg-surface p-4">
+              <section aria-labelledby="code-proof" className="mx-auto max-w-[420px] rounded-md bg-surface-alt p-5">
                 <h2 id="code-proof" className="flex items-center gap-2 text-lg font-extrabold text-primary">
                   <ShieldCheck className="h-5 w-5 text-success" aria-hidden="true" /> إثبات تجربة الكود
                 </h2>
@@ -299,40 +305,44 @@ export function StoreHubView({
                 under the codes (owner decision 11 Nov 2026). */}
             {storeInfo && <StoreInfoSection info={storeInfo} brand={brand} />}
 
-            <section aria-label="لماذا كوبون نور" className="grid grid-cols-3 gap-2 md:gap-3">
+            <section aria-label="لماذا كوبون نور" className="grid grid-cols-3 divide-x divide-x-reverse divide-border-strong rounded-md bg-surface-alt py-5">
               {[
                 { icon: ShieldCheck, label: "تحقق يدوي من الأكواد" },
                 { icon: Copy, label: "نسخ بضغطة واحدة" },
                 { icon: CircleDollarSign, label: "مجاني بالكامل" },
               ].map(({ icon: Icon, label }) => (
-                <div key={label} className="rounded-lg border border-border bg-surface px-2 py-3 text-center">
-                  <Icon className="mx-auto h-5 w-5 text-primary" aria-hidden="true" />
-                  <p className="mt-1.5 text-xs font-bold leading-snug md:text-sm">{label}</p>
+                <div key={label} className="px-2 text-center">
+                  <Icon className="mx-auto h-[26px] w-[26px] text-accent" strokeWidth={1.75} aria-hidden="true" />
+                  <p className="mt-2 text-[13px] font-bold leading-snug text-primary md:text-[15px]">{label}</p>
                 </div>
               ))}
             </section>
 
             <section aria-labelledby="how-to">
-              <h2 id="how-to" className="text-xl font-extrabold text-primary md:text-2xl">طريقة استخدام كوبون {brand}</h2>
-              <ol className="mt-3 grid gap-3 md:grid-cols-3">
+              <div className="flex"><RibbonTitle id="how-to" wrap>طريقة استخدام كوبون {brand}</RibbonTitle></div>
+              <ol className="mt-6 grid md:grid-cols-3 md:gap-8">
                 {howToSteps.map((step, i) => (
-                  <li key={i} className="flex gap-3 rounded-lg border border-border bg-surface p-4 md:block">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-extrabold text-white">{i + 1}</span>
-                    <p className="text-sm leading-relaxed text-ink md:mt-3">{step}</p>
+                  <li key={i} className="relative flex gap-4 pb-7 last:pb-0 md:block md:pb-0">
+                    {/* Stitches from this step to the next one. */}
+                    {i < howToSteps.length - 1 && (
+                      <span aria-hidden="true" className="absolute bottom-0 start-5 top-[42px] border-s-2 border-dashed border-accent md:-end-8 md:bottom-auto md:start-[42px] md:top-5 md:border-s-0 md:border-t-2" />
+                    )}
+                    <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-accent text-lg font-extrabold text-white">{i + 1}</span>
+                    <p className="pt-2 text-base leading-relaxed text-ink md:mt-2">{step}</p>
                   </li>
                 ))}
               </ol>
             </section>
 
             <section aria-labelledby="faq">
-              <h2 id="faq" className="mb-3 text-xl font-extrabold text-primary md:text-2xl">أسئلة شائعة حول {brand}</h2>
+              <div className="mb-5 flex"><RibbonTitle id="faq" wrap>أسئلة شائعة حول {brand}</RibbonTitle></div>
               <FaqAccordion items={faqItems} />
             </section>
           </div>
 
           <aside className="min-w-0 flex-[1_1_300px] space-y-4 md:mt-0">
-            <section aria-labelledby="about-store" className="rounded-lg border border-border bg-surface p-5 md:p-6">
-              <h2 id="about-store" className="text-lg font-extrabold text-primary">{t("store.about")} {store.name}</h2>
+            <section aria-labelledby="about-store" className="rounded-md bg-surface-alt p-5 md:p-6">
+              <h2 id="about-store" className="text-xl font-extrabold text-primary">{t("store.about")} {store.name}</h2>
               <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink/90">
                 <p>{store.descriptionAr}</p>
                 {tips?.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
@@ -344,14 +354,14 @@ export function StoreHubView({
               )}
               {site && (
                 <a href={site.url} target="_blank" rel="noopener noreferrer"
-                  className="mt-5 flex h-12 items-center justify-center gap-2 rounded-md border-[1.5px] border-primary text-[15px] font-extrabold text-primary hover:bg-surface-alt">
+                  className="mt-5 flex h-12 items-center justify-center gap-2 rounded-sm bg-primary text-[15px] font-extrabold text-white transition-colors hover:bg-primary-hover">
                   زيارة موقع {brand} <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </a>
               )}
             </section>
 
             {guideSlug && (
-              <Link href={`/blog/${guideSlug}`} className="group flex items-center gap-3 rounded-lg border border-border bg-surface p-4">
+              <Link href={`/blog/${guideSlug}`} className="group flex items-center gap-3 rounded-md bg-surface-alt p-5">
                 <BookOpen className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
                 <span className="flex-1 text-sm font-bold text-primary">دليل متجر {store.name}: المنتجات والدفع والشحن</span>
                 <ArrowLeft className="h-4 w-4 text-ink-faint" aria-hidden="true" />
@@ -359,7 +369,7 @@ export function StoreHubView({
             )}
 
             {editorialLinks.length > 0 && (
-              <nav aria-label="متاجر مكملة" className="rounded-lg border border-border bg-surface p-5">
+              <nav aria-label="متاجر مكملة" className="rounded-md bg-surface-alt p-5">
                 <h2 className="text-lg font-extrabold text-primary">اكتشف متاجر أخرى</h2>
                 <ul className="mt-2 space-y-1">
                   {editorialLinks.map((item) => (
@@ -375,10 +385,16 @@ export function StoreHubView({
 
           {relatedStores.length > 0 && (
             <section aria-labelledby="related-stores" className="w-full">
-              <h2 id="related-stores" className="mb-3 text-xl font-extrabold text-primary md:text-2xl">متاجر مشابهة</h2>
-              <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+              <div className="flex"><RibbonTitle id="related-stores" wrap>متاجر مشابهة</RibbonTitle></div>
+              <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4">
                 {relatedStores.map((s) => (
-                  <StoreCard key={s.id} store={s} couponCount={s._count.coupons} t={t} cssLogo />
+                  <Link key={s.id} href={storeHubPath(s)} prefetch={false} className="group flex items-center gap-3">
+                    <StoreLogoCss name={s.name} logoUrl={s.logoUrl} size={64} className="h-14 w-14 rounded-full ring-1 ring-border md:h-16 md:w-16" />
+                    <div className="min-w-0">
+                      <div className="text-[15px] font-bold leading-snug text-primary group-hover:text-accent">{s.name}</div>
+                      <div className="mt-0.5 text-[13px] text-ink-muted">{s._count.coupons} {t("store.couponsCount")}</div>
+                    </div>
+                  </Link>
                 ))}
               </div>
             </section>
@@ -406,7 +422,7 @@ function otherCardHeading(c: Coupon): string {
   return c.titleAr?.replace(/\s*[|｜]\s*/g, " ").trim() || cardHeading(c);
 }
 
-/** One code card: heading + discount pill, then the code/copy control. */
+/** One code ticket: heading + status, the code, and the copy stub. */
 function CodeCard({ store, coupon, heading, brand, href, elevated = false }: {
   store: Store; coupon: Coupon; heading: string; brand: string; href: string; elevated?: boolean;
 }) {
@@ -416,15 +432,14 @@ function CodeCard({ store, coupon, heading, brand, href, elevated = false }: {
     <article
       id={couponAnchorId(coupon.slug)}
       aria-label={heading}
-      className={`scroll-mt-24 rounded-lg border border-border bg-surface p-5 ${elevated ? "shadow-lg" : "shadow-sm"}`}
+      className="scroll-mt-24"
     >
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <HubCodeActions couponId={coupon.id} code={coupon.type === "CODE" ? coupon.code : null} storeName={brand} href={href} large={elevated}>
         {elevated
-          ? <h2 className="min-w-0 text-[15px] font-extrabold leading-snug text-primary md:text-base">{heading}</h2>
-          : <h3 className="min-w-0 text-[15px] font-extrabold leading-snug text-primary md:text-base">{heading}</h3>}
-        <span className="shrink-0 rounded-full bg-primary px-3 py-1 text-xs font-extrabold text-white">{pill}</span>
-      </div>
-      <HubCodeActions couponId={coupon.id} code={coupon.type === "CODE" ? coupon.code : null} storeName={brand} href={href} />
+          ? <h2 className="text-[min(4vw,17px)] font-extrabold leading-snug text-primary md:text-xl">{heading}</h2>
+          : <h3 className="text-[15px] font-extrabold leading-snug text-primary md:text-lg">{heading}</h3>}
+        <span className="mt-0.5 block text-[13.5px] font-bold text-success md:text-[15px]">{pill}</span>
+      </HubCodeActions>
     </article>
   );
 }

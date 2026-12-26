@@ -13,18 +13,27 @@ interface HubCodeActionsProps {
   storeName: string;
   /** Affiliate destination when set, otherwise the merchant URL. */
   href: string;
+  /** Card heading and status, shown above the code on the ticket. */
+  children: React.ReactNode;
+  /** The page's main code is larger than the other codes. */
+  large?: boolean;
 }
 
 /**
- * Code + copy as one segmented control. After copying, the button turns into
- * "تم النسخ" and a "go to store" link appears under it. A deal without a code
- * shows the store link straight away.
+ * The code as a tear-off ticket (same shape as the homepage tickets): the code
+ * sits in a dashed frame and the burgundy stub copies it. After copying, the
+ * stub turns into "تم النسخ" and a "go to store" link appears under the ticket.
+ * A deal without a code shows the store link straight away.
  */
-export function HubCodeActions({ couponId, code, storeName, href }: HubCodeActionsProps) {
+export function HubCodeActions({ couponId, code, storeName, href, children, large = false }: HubCodeActionsProps) {
   const trimmed = code?.trim() || null;
   const [copied, setCopied] = useState(!trimmed);
   const boxRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
+
+  const maxSize = large ? 50 : 34;
+  // Close to the fitted size on the server, so the code does not jump on load.
+  const startSize = trimmed ? Math.max(13, Math.min(maxSize, Math.floor(156 / (trimmed.length * 0.8)))) : maxSize;
 
   // Long codes shrink to fit on one line instead of being cut ("DGK08…").
   useLayoutEffect(() => {
@@ -32,8 +41,8 @@ export function HubCodeActions({ couponId, code, storeName, href }: HubCodeActio
     const text = textRef.current;
     if (!box || !text) return;
     const fit = () => {
-      let size = 26;
-      let spacing = 0.2;
+      let size = maxSize;
+      let spacing = 0.12;
       text.style.fontSize = `${size}px`;
       text.style.letterSpacing = `${spacing}em`;
       while (size > 13 && text.scrollWidth > box.clientWidth) {
@@ -49,7 +58,7 @@ export function HubCodeActions({ couponId, code, storeName, href }: HubCodeActio
     let cancelled = false;
     document.fonts?.ready?.then(() => { if (!cancelled) fit(); });
     return () => { cancelled = true; observer.disconnect(); };
-  }, [trimmed]);
+  }, [trimmed, maxSize]);
 
   async function handleCopy() {
     if (!trimmed) return;
@@ -63,41 +72,49 @@ export function HubCodeActions({ couponId, code, storeName, href }: HubCodeActio
     }
   }
 
+  const storeLink = (
+    <a
+      href={href}
+      target="_blank"
+      rel="nofollow sponsored noopener noreferrer"
+      onClick={() => { trackCouponClick(couponId).catch(() => {}); trackEvent("go_to_store", { store_name: storeName }); }}
+      className="flex h-[52px] items-center justify-center gap-2 rounded-md border-[1.5px] border-primary bg-surface text-[15px] font-extrabold text-primary transition-colors hover:bg-surface-alt"
+    >
+      الذهاب إلى متجر {storeName} <ArrowUpLeft className="h-4 w-4" aria-hidden="true" />
+    </a>
+  );
+
   return (
     <div className="space-y-3">
-      {trimmed && (
-        <div className="flex h-[60px] gap-1.5 rounded-md border border-dashed border-border-strong bg-surface-alt p-1.5">
-          <div ref={boxRef} className="flex min-w-0 flex-1 items-center justify-center overflow-hidden px-2">
-            <span ref={textRef} dir="ltr" className="select-all whitespace-nowrap font-code text-[26px] font-bold tracking-[0.2em] text-primary">
-              {trimmed}
-            </span>
+      {trimmed ? (
+        <div className={large ? "tag-shadow" : "drop-shadow-md"}>
+          <div className="ticket ticket-hub flex rounded-md bg-surface">
+            <div className={`min-w-0 flex-1 ps-5 pe-[18px] md:ps-7 md:pe-8 ${large ? "py-5 md:py-7" : "py-4 md:py-5"}`}>
+              {children}
+              <div className={`mt-3.5 flex items-center justify-center rounded-sm border-2 border-dashed border-accent bg-accent-soft px-3 ${large ? "h-[84px]" : "h-[60px]"}`}>
+                <div ref={boxRef} className="flex min-w-0 flex-1 items-center justify-center overflow-hidden">
+                  <span ref={textRef} dir="ltr" style={{ fontSize: startSize, letterSpacing: "0.12em" }} className="select-all whitespace-nowrap font-code font-bold leading-none text-accent">
+                    {trimmed}
+                  </span>
+                </div>
+              </div>
+            </div>
+            {copied ? (
+              <span className="ticket-stub flex flex-col items-center justify-center gap-2.5 px-2 text-center text-base font-extrabold leading-snug text-white md:text-lg shrink-0 bg-success" role="status">
+                <Check className="h-7 w-7" aria-hidden="true" /> <span>تم النسخ</span>
+              </span>
+            ) : (
+              <button type="button" onClick={handleCopy}
+                className="ticket-stub flex flex-col items-center justify-center gap-2.5 px-2 text-center text-base font-extrabold leading-snug text-white md:text-lg shrink-0 bg-accent transition-colors hover:bg-accent-hover">
+                <Copy className="h-7 w-7" aria-hidden="true" /> <span>انسخ الكود</span>
+              </button>
+            )}
           </div>
-          {copied ? (
-            <span className="flex w-[118px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-success text-[15px] font-extrabold text-white" role="status">
-              تم النسخ <Check className="h-4 w-4" aria-hidden="true" />
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="flex w-[118px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-accent text-[15px] font-extrabold text-white transition-colors hover:bg-accent-hover"
-            >
-              <Copy className="h-[18px] w-[18px]" aria-hidden="true" /> نسخ
-            </button>
-          )}
         </div>
+      ) : (
+        <div className={`rounded-md bg-surface p-5 md:p-7 ${large ? "shadow-lg" : "shadow-md"}`}>{children}<div className="mt-4">{storeLink}</div></div>
       )}
-      {copied && (
-        <a
-          href={href}
-          target="_blank"
-          rel="nofollow sponsored noopener noreferrer"
-          onClick={() => { trackCouponClick(couponId).catch(() => {}); trackEvent("go_to_store", { store_name: storeName }); }}
-          className="flex h-[52px] items-center justify-center gap-2 rounded-md border-[1.5px] border-primary text-[15px] font-extrabold text-primary transition-colors hover:bg-surface-alt"
-        >
-          الذهاب إلى متجر {storeName} <ArrowUpLeft className="h-4 w-4" aria-hidden="true" />
-        </a>
-      )}
+      {trimmed && copied && storeLink}
     </div>
   );
 }

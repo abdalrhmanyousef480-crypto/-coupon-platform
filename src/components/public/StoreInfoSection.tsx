@@ -2,10 +2,11 @@ import { Truck, RotateCcw, CreditCard, ShoppingBag, Check } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { StoreInfo } from "@/lib/store-info";
 import { formatDate } from "@/lib/utils";
+import { RibbonTitle } from "@/components/home/RibbonTitle";
 
 /**
  * Shopping info from the merchant's official site, under the codes: compact
- * cards (icon + two sentences) and a short "why" list. Empty fields are not
+ * rows (icon + two sentences) and a short "why" list. Empty fields are not
  * rendered. The store's own FAQ lives in the page's single FAQ section.
  */
 export function StoreInfoSection({ info, brand }: { info: StoreInfo; brand: string }) {
@@ -18,19 +19,19 @@ export function StoreInfoSection({ info, brand }: { info: StoreInfo; brand: stri
   if (cards.length === 0 && info.highlights.length === 0) return null;
 
   return (
-    <section aria-labelledby="store-info" className="rounded-lg border border-border bg-surface p-4 shadow-sm md:p-6">
-      <h2 id="store-info" className="text-xl font-extrabold text-primary md:text-2xl">معلومات التسوق من {brand}</h2>
+    <section aria-labelledby="store-info">
+      <div className="flex"><RibbonTitle id="store-info" wrap>معلومات التسوق من {brand}</RibbonTitle></div>
 
       {cards.length > 0 && (
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-2 grid gap-x-10 sm:grid-cols-2">
           {cards.map(({ icon: Icon, title, body }) => (
-            <div key={title} className="flex gap-3 rounded-md border border-border bg-bg p-3.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
-                <Icon className="h-[18px] w-[18px]" />
+            <div key={title} className="flex gap-4 border-b border-border py-5">
+              <span className="shrink-0 pt-0.5 text-accent" aria-hidden="true">
+                <Icon className="h-7 w-7" strokeWidth={1.75} />
               </span>
               <div className="min-w-0">
-                <h3 className="text-[15px] font-extrabold text-primary">{title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-ink/85">{body}</p>
+                <h3 className="text-[17px] font-extrabold text-primary">{title}</h3>
+                <p className="mt-1 text-[15px] leading-relaxed text-ink/85">{body}</p>
               </div>
             </div>
           ))}
@@ -39,10 +40,10 @@ export function StoreInfoSection({ info, brand }: { info: StoreInfo; brand: stri
 
       {info.highlights.length > 0 && (
         <div className="mt-5">
-          <h3 className="text-[15px] font-extrabold text-primary">لماذا {brand}؟</h3>
+          <h3 className="text-[17px] font-extrabold text-primary">لماذا {brand}؟</h3>
           <ul className="mt-2 grid gap-x-4 gap-y-1.5 sm:grid-cols-2">
             {info.highlights.map((h) => (
-              <li key={h} className="flex items-start gap-2 text-sm leading-relaxed text-ink/85">
+              <li key={h} className="flex items-start gap-2 text-[15px] leading-relaxed text-ink/85">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
                 <span>{h}</span>
               </li>
