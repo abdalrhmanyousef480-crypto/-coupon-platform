@@ -16,7 +16,7 @@ import plugin from "tailwindcss/plugin";
 // ------------------------------------------------------------
 const LIGHT: Record<string, string> = {
   primary: "#14213D", "primary-hover": "#1E2E52", "primary-fg": "#14213D",
-  accent: "#6B1A2B", "accent-hover": "#551321", "accent-fg": "#6B1A2B", "accent-soft": "#F7EBED",
+  accent: "#6B1A2B", "accent-hover": "#551321", "accent-deep": "#4D1821", "accent-fg": "#6B1A2B", "accent-soft": "#F7EBED",
   surface: "#FFFFFF", "surface-alt": "#F4F3EF", bg: "#FAFAF8",
   ink: "#1A1D29", "ink-muted": "#686F7D", "ink-faint": "#6D7787",
   border: "#E7E5E0", "border-strong": "#D8D6CF",
@@ -27,7 +27,7 @@ const LIGHT: Record<string, string> = {
 const DARK: Record<string, string> = {
   ...LIGHT,
   primary: "#22315A", "primary-hover": "#2C3E70", "primary-fg": "#F1F4FB",
-  accent: "#8C2240", "accent-hover": "#A32A4C", "accent-fg": "#F79BB0", "accent-soft": "#38202C",
+  accent: "#8C2240", "accent-hover": "#A32A4C", "accent-deep": "#4D1821", "accent-fg": "#F79BB0", "accent-soft": "#38202C",
   surface: "#161E33", "surface-alt": "#1F2942", bg: "#0E1424",
   ink: "#E4E8F2", "ink-muted": "#A9B2C6", "ink-faint": "#98A2B8",
   border: "#2A3553", "border-strong": "#3D4A70",
@@ -74,6 +74,7 @@ const config: Config = {
         accent: {
           DEFAULT: c("accent"),
           hover: c("accent-hover"),
+          deep: c("accent-deep"), // footer: darker than the hero sign on purpose
           soft: c("accent-soft"),
         },
         surface: {
