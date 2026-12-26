@@ -64,19 +64,21 @@ export default async function HomePage() {
     <>
       <SiteHeader locale={locale} />
       <main>
-        {/* Hero + popular stores are one scene: the stores hang from the rail like swing tags. */}
+        {/* Hero + popular stores are one scene: the stores hang from a rope like swing tags. */}
         <section className="overflow-hidden">
-          <div aria-hidden="true" className="h-1.5 bg-primary" />
           {/* The paper is a separate layer: its cut corners and holes would otherwise clip the search suggestions. */}
           <div className="relative z-10 mx-auto max-w-[920px] px-5 pb-11 md:pb-16">
-            <div aria-hidden="true" className="absolute inset-x-5 top-0 z-10">
-              <span className="absolute start-[36.5%] h-14 w-0.5 -translate-x-px bg-primary rtl:translate-x-px dark:bg-border-strong" />
-              <span className="absolute end-[36.5%] h-14 w-0.5 translate-x-px bg-primary rtl:-translate-x-px dark:bg-border-strong" />
+            {/* The sign hangs by one thread from a pin; the thread meets the paper's holes at 36.5% and 63.5%. */}
+            <div aria-hidden="true" className="absolute inset-x-5 top-3 z-10">
+              <svg viewBox="0 0 100 64" preserveAspectRatio="none" fill="none" height={64} className="block w-full stroke-primary stroke-[2.5] dark:stroke-border-strong">
+                <path d="M36.5 64L50 7L63.5 64" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+              </svg>
+              <span className="absolute start-1/2 top-0 -ms-[7px] h-3.5 w-3.5 rounded-full bg-accent" />
             </div>
-            <div aria-hidden="true" className="tag-shadow absolute inset-x-5 bottom-11 top-9 md:bottom-16">
+            <div aria-hidden="true" className="tag-shadow absolute inset-x-5 bottom-11 top-14 md:bottom-16">
               <div className="hero-paper h-full bg-accent" />
             </div>
-            <div className="relative px-5 pb-8 pt-[80px] text-center text-white sm:px-8 md:px-16 md:pb-14 md:pt-24">
+            <div className="relative px-5 pb-8 pt-[100px] text-center text-white sm:px-8 md:px-16 md:pb-14 md:pt-[116px]">
               <p className="text-base font-bold md:text-lg">{t("site.name")}</p>
               {/* One heading, broken where the sentence breathes: a big first line over a full-width second one. */}
               <h1 className="mt-3 text-[min(7.4vw,46px)] font-extrabold leading-[1.25] tracking-normal text-white md:text-[64px] md:leading-[1.2]">
@@ -98,10 +100,9 @@ export default async function HomePage() {
             <h2 className="text-[26px] font-extrabold md:text-4xl">{t("section.popularStores")}</h2>
             <Link href="/stores" className="shrink-0 font-bold text-accent underline underline-offset-[6px]">{t("viewAll")}</Link>
           </div>
-          <div aria-hidden="true" className="h-1.5 bg-primary" />
-          <TagRail>
+          <TagRail count={popularStores.length}>
             {popularStores.map((store, i) => (
-              <StoreTag key={store.id} store={store} couponCount={store._count.coupons} countLabel={t("store.couponsCount")} index={i} />
+              <StoreTag key={store.id} store={store} couponCount={store._count.coupons} countLabel={t("store.couponsCount")} index={i} total={popularStores.length} />
             ))}
           </TagRail>
         </section>

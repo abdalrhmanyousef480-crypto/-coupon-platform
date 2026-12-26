@@ -1,20 +1,21 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { ROPE_HEIGHT, ROPE_PATH } from "@/lib/rope";
 
 /**
- * Lets the store tags hang from the rail like real swing tags: a light spring per tag,
+ * Lets the store tags hang from the rope like real swing tags: a light spring per tag,
  * nudged by page scroll, by swiping the rail and by the pointer. The loop only runs while
  * something is moving, and never when the visitor prefers reduced motion.
  */
-export function TagRail({ children }: { children: React.ReactNode }) {
+export function TagRail({ children, count }: { children: React.ReactNode; count: number }) {
   const railRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     const rail = railRef.current;
     if (!rail || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const tags = Array.from(rail.children) as HTMLElement[];
+    const tags = (Array.from(rail.children) as HTMLElement[]).filter((el) => !el.ariaHidden);
     const angle = tags.map(() => 0);
     const speed = tags.map(() => 0);
     let frame = 0;
@@ -74,8 +75,21 @@ export function TagRail({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <ul ref={railRef} className="tag-rail mx-auto flex max-w-container justify-between gap-4 overflow-x-auto px-5 pb-16 md:gap-6 md:overflow-visible md:pb-24">
+    <ul ref={railRef} className="tag-rail relative mx-auto flex max-w-container justify-between gap-4 overflow-x-auto px-5 pb-16 md:gap-6 md:overflow-visible md:pb-24">
+      {/* On phones the rope is as long as the swipeable row (136px tags + 16px gaps + padding). */}
+      <li aria-hidden="true" style={{ "--rope": `${count * 152 + 24}px` } as React.CSSProperties} className="pointer-events-none absolute start-0 top-0 w-[var(--rope)] md:w-full">
+        <svg viewBox={`0 0 1000 ${ROPE_HEIGHT}`} preserveAspectRatio="none" fill="none" height={ROPE_HEIGHT} className="block w-full stroke-primary stroke-[3] dark:stroke-border-strong">
+          <path d={ROPE_PATH} vectorEffect="non-scaling-stroke" />
+        </svg>
+        <Pin className="start-0 hidden md:block" />
+        <Pin className="start-1/2 -ms-[7px]" />
+        <Pin className="end-0 hidden md:block" />
+      </li>
       {children}
     </ul>
   );
+}
+
+function Pin({ className }: { className: string }) {
+  return <span className={`absolute top-px h-3.5 w-3.5 rounded-full bg-accent ${className}`} />;
 }
