@@ -1,11 +1,26 @@
-import { execSync } from "child_process"; execSync("npx playwright install --with-deps webkit", { stdio: "ignore" }); execSync("npm i pngjs", { stdio: "ignore" });
-const { webkit, devices } = await import("playwright"); const { PNG } = (await import("pngjs")).default;
-const b = await webkit.launch();
-const top = (buf) => { const p = PNG.sync.read(buf), m = {}; for (let i = 0; i < p.data.length; i += 16) { const k = [p.data[i], p.data[i + 1], p.data[i + 2]].join(","); m[k] = (m[k] || 0) + 1; } return Object.entries(m).sort((a, c) => c[1] - a[1]).slice(0, 2).map(x => x[0]); };
-for (const u of ["/", "/stores", "/store/iherb"]) for (const dark of [0, 1]) {
-  const c = await b.newContext({ ...devices["iPhone 15"], colorScheme: "dark" }); const g = await c.newPage(); await g.goto("https://www.couponsnoor.com" + u); await g.waitForTimeout(1500);
-  if (dark) await g.evaluate(() => document.documentElement.classList.add("dark"));
-  const o = {}; for (const [n, s] of [["hero", ".hero-paper"], ["ribbon", ".ribbon"], ["stub", ".ticket-stub"], ["btn", ".btn-primary"], ["footer", "footer"]]) { const l = g.locator(s).first(); if (await l.count()) { await l.scrollIntoViewIfNeeded().catch(() => {}); await g.waitForTimeout(1500); const css = await l.evaluate(e => getComputedStyle(e).backgroundColor); const px = await l.screenshot({ timeout: 8000 }).then(top).catch(() => "?"); o[n] = css + " px " + px; } }
-  console.log("RES", u, dark ? "dark" : "light", JSON.stringify(o)); await c.close();
+import lighthouse, { desktopConfig } from "lighthouse";
+import * as cl from "chrome-launcher";
+const P = process.env.P, url = "https://www.couponsnoor.com" + P;
+const L = (...a) => console.log("@@", P, ...a);
+const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+async function run(cfg) {
+  const c = await cl.launch({ chromeFlags: ["--headless=new", "--no-sandbox"] });
+  const r = await lighthouse(url, { port: c.port, output: "json", logLevel: "error" }, cfg);
+  await c.kill(); return r.lhr;
 }
-await b.close();
+const K = ["first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift", "speed-index", "server-response-time", "total-byte-weight"];
+async function set(name, cfg, n) {
+  const rs = []; for (let i = 0; i < n; i++) rs.push(await run(cfg));
+  const s = (k) => med(rs.map((r) => Math.round((r.categories[k]?.score ?? 0) * 100)));
+  L(name, "perf", s("performance"), rs.map((r) => Math.round(r.categories.performance.score * 100)).join("/"), "a11y", s("accessibility"), "bp", s("best-practices"), "seo", s("seo"), "|", K.map((k) => k.split("-").map((w) => w[0]).join("") + "=" + Math.round(med(rs.map((r) => r.audits[k]?.numericValue ?? 0)) * 1000) / 1000).join(" "));
+  return rs;
+}
+const m = await set("MOBILE", undefined, 3); await set("DESKTOP", desktopConfig, 1);
+const r = m[1];
+for (const [id, a] of Object.entries(r.audits)) {
+  if (a.score === null || a.score >= 0.9 || a.scoreDisplayMode === "informative" || a.scoreDisplayMode === "notApplicable") continue;
+  L("ISSUE", id, a.score, a.displayValue || "", a.metricSavings ? JSON.stringify(a.metricSavings) : "");
+  const items = a.details?.items || [];
+  for (const it of items.slice(0, 5)) L("    ", JSON.stringify(it, (k, v) => (["boundingRect", "path", "lhId", "type", "polyfills"].includes(k) ? undefined : typeof v === "string" ? v.slice(0, 200) : v)).slice(0, 620));
+}
+try { const q = await fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?strategy=mobile&category=performance&url=${encodeURIComponent(url)}`); const j = await q.json(); L("PSI", q.status, j.lighthouseResult ? Math.round(j.lighthouseResult.categories.performance.score * 100) : j.error?.message?.slice(0, 120), JSON.stringify(j.loadingExperience?.metrics || {}).slice(0, 300)); } catch (e) { L("PSI", String(e)); }
