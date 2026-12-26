@@ -140,3 +140,31 @@ h1, h2, h3, h4 {
 /* NavProgress: grows quickly then creeps until the next page replaces it. */
 @keyframes nav-progress { 0% { width: 0; } 20% { width: 45%; } 60% { width: 75%; } 100% { width: 92%; } }
 .nav-progress { animation: nav-progress 6s cubic-bezier(.1,.6,.2,1) forwards; margin-inline-start: auto; }
+
+/* Homepage entrances (RevealOnScroll). Each section moves like the thing it shows; every one plays
+   once, under a second. "waiting" is only ever set by JavaScript on elements below the screen. */
+@keyframes rv-fade    { from { opacity: 0; } }
+@keyframes rv-rise    { from { opacity: 0; transform: translateY(14px); } }
+@keyframes rv-drop    { 0% { opacity: 0; transform: translateY(-34px); } 45% { opacity: 1; } 72% { transform: translateY(3px); } }
+@keyframes rv-pull    { from { opacity: 0; transform: translateX(-56px); } }
+@keyframes rv-plank   { from { transform: scaleX(0); } }
+@keyframes rv-pop     { 0% { opacity: 0; transform: scale(0.3); } 65% { opacity: 1; transform: scale(1.09); } }
+@keyframes rv-curtain { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes rv-draw    { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+[data-state="waiting"]:is([data-reveal="ticket"], [data-reveal="store"], [data-reveal="tag"], [data-reveal="shelf"], [data-reveal="article"], [data-reveal="thread"]) { opacity: 0; }
+[data-state="in"] { --d: var(--reveal-delay, 0ms); }
+[data-state="in"][data-reveal="ticket"] { animation: rv-pull 0.55s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both; }
+[data-state="in"][data-reveal="store"]  { animation: rv-pop 0.5s ease-out var(--d) both; }
+[data-state="in"][data-reveal="tag"]    { animation: rv-drop 0.6s ease-out var(--d) both; }
+[data-state="in"] [data-part="plank"]   { animation: rv-plank 0.35s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both; }
+[data-state="in"] [data-part="logo"]    { animation: rv-drop 0.45s ease-out calc(var(--d) + 220ms) both; }
+[data-state="in"] [data-part="logo"]:nth-child(2) { animation-delay: calc(var(--d) + 310ms); }
+[data-state="in"] [data-part="logo"]:nth-child(3) { animation-delay: calc(var(--d) + 400ms); }
+[data-state="in"] [data-part="sticker"] { animation: rv-pop 0.35s ease-out calc(var(--d) + 480ms) both; }
+[data-state="in"] [data-part="name"]    { animation: rv-fade 0.35s ease-out calc(var(--d) + 200ms) both; }
+[data-state="in"][data-reveal="article"] { animation: rv-fade 0.35s ease-out var(--d) both; }
+[data-state="in"] [data-part="image"]   { animation: rv-curtain 0.7s cubic-bezier(0.65, 0, 0.35, 1) var(--d) both; }
+[data-state="in"] [data-part="image"] + div { animation: rv-rise 0.5s ease-out calc(var(--d) + 280ms) both; }
+[data-state="in"][data-reveal="thread"] path   { stroke-dasharray: 1; animation: rv-draw 0.7s ease-out calc(var(--d) + 150ms) both; }
+[data-state="in"][data-reveal="thread"] circle { transform-box: fill-box; transform-origin: center; animation: rv-pop 0.35s ease-out var(--d) both; }

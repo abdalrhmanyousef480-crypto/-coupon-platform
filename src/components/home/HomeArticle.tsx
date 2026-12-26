@@ -11,9 +11,9 @@ interface Props {
 export function HomeArticle({ article, lead }: Props) {
   const isLogo = /\/storage\/v1\/object\/public\/store-logos\/stores\//.test(article.featuredImage);
   return (
-    <article className={cn(lead && "md:row-span-2")}>
+    <article data-reveal="article" className={cn(lead && "md:row-span-2")}>
       <Link href={`/blog/${article.slug}`} prefetch={false} className={cn("group", lead ? "block" : "flex items-start gap-4 md:gap-6")}>
-        <div className={cn("relative shrink-0 overflow-hidden rounded-sm bg-surface-alt", lead ? "aspect-[16/10] w-full" : "aspect-square w-28 md:w-40")}>
+        <div data-part="image" className={cn("relative shrink-0 overflow-hidden rounded-sm bg-surface-alt", lead ? "aspect-[16/10] w-full" : "aspect-square w-28 md:w-40")}>
           {isLogo ? (
             // Store-logo cover → small noimageindex copy (never competes with coupon images).
             <img src={`/images/logo?w=192&src=${encodeURIComponent(article.featuredImage)}`} alt={article.titleAr} loading="lazy" decoding="async"

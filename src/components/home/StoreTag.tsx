@@ -22,7 +22,7 @@ export function StoreTag({
   const tinted = paper.includes("text-white");
   return (
     <li style={{ transformOrigin: `50% ${knot}px` }} className="relative w-[136px] shrink-0 md:w-auto md:min-w-0 md:flex-1">
-      <Link href={storeHubPath(store)} prefetch={false} className="block">
+      <Link href={storeHubPath(store)} prefetch={false} data-reveal="tag" className="block">
         <svg aria-hidden="true" viewBox="0 0 16 40" fill="none" style={{ marginTop: knot - 1 }}
           className="relative z-10 mx-auto -mb-[17px] block h-10 w-4 stroke-primary stroke-2 dark:stroke-border-strong">
           <path d="M8 39C0 27 1 7 8 1C15 7 16 27 8 39Z" />

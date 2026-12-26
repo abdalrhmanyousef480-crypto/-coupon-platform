@@ -14,22 +14,22 @@ export function CategoryShelf({ category, count, stores }: {
   const row = stores.length === 3 ? [stores[1], stores[0], stores[2]] : stores;
   const tall = stores[0]?.id;
   return (
-    <li className="group relative flex flex-col text-center">
+    <li data-reveal="shelf" className="group relative flex flex-col text-center">
       <div className="flex h-[62px] items-end justify-center gap-1.5 md:h-[92px] md:gap-2.5">
         {row.map((store) => (
-          <div key={store.id}
+          <div key={store.id} data-part="logo"
             className={cn("min-w-0", store.id === tall ? "w-[58px] md:w-[88px]" : "w-[48px] md:w-[70px]")}>
             <StoreLogo name={store.name} logoUrl={store.logoUrl} size={85} className="aspect-square w-full rounded-t-sm ring-1 ring-border" />
           </div>
         ))}
       </div>
       <Link href={`/category/${category.slug}`} prefetch={false} className="block after:absolute after:inset-0 after:z-20">
-        <span className="relative block h-[11px] rounded-sm bg-primary shadow-md">
+        <span data-part="plank" className="relative block h-[11px] rounded-sm bg-primary shadow-md">
           <span aria-hidden="true" className="absolute start-4 top-full h-4 w-1.5 rounded-b-sm bg-primary" />
           <span aria-hidden="true" className="absolute end-4 top-full h-4 w-1.5 rounded-b-sm bg-primary" />
         </span>
-        <span className="relative z-10 -mt-1.5 inline-block rounded-sm bg-accent px-2.5 py-1 text-[13px] font-bold leading-tight text-white md:px-3.5 md:py-1.5 md:text-[15px]">{count} كوبون</span>
-        <span className="mt-1.5 block text-xl font-extrabold leading-snug text-primary transition-colors group-hover:text-accent md:mt-2.5 md:text-[27px]">{category.nameAr}</span>
+        <span data-part="sticker" className="relative z-10 -mt-1.5 inline-block rounded-sm bg-accent px-2.5 py-1 text-[13px] font-bold leading-tight text-white md:px-3.5 md:py-1.5 md:text-[15px]">{count} كوبون</span>
+        <span data-part="name" className="mt-1.5 block text-xl font-extrabold leading-snug text-primary transition-colors group-hover:text-accent md:mt-2.5 md:text-[27px]">{category.nameAr}</span>
       </Link>
     </li>
   );
