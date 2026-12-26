@@ -3,23 +3,24 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
 
-const PAGE = 12;
-
 /** Same letter shapes people mix when typing Arabic store names. */
 const normalize = (text: string) =>
   text.toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u0652]/g, "").trim();
 
 /** Every ticket is in the HTML from the start (links stay crawlable); search and «show more» only hide rows. */
-export function TicketList({ items, searchLabel }: {
+export function TicketList({ items, searchLabel, initial = 12, gridClassName = "gap-3 lg:grid-cols-2 lg:gap-5" }: {
   items: { key: string; search: string; node: React.ReactNode }[];
   searchLabel: string;
+  /** Rows shown before «show more». */
+  initial?: number;
+  gridClassName?: string;
 }) {
   const [query, setQuery] = useState("");
   const [all, setAll] = useState(false);
   const q = normalize(query);
   const matches = new Set(items.filter((item) => !q || normalize(item.search).includes(q)).map((item) => item.key));
-  const isVisible = (key: string, i: number) => (q ? matches.has(key) : all || i < PAGE);
-  const rest = items.length - PAGE;
+  const isVisible = (key: string, i: number) => (q ? matches.has(key) : all || i < initial);
+  const rest = items.length - initial;
 
   return (
     <div>
@@ -36,7 +37,7 @@ export function TicketList({ items, searchLabel }: {
           />
         </label>
       )}
-      <ul className="grid gap-3 lg:grid-cols-2 lg:gap-5">
+      <ul className={`grid ${gridClassName}`}>
         {items.map((item, i) => (
           <li key={item.key} hidden={!isVisible(item.key, i)} className="min-w-0">{item.node}</li>
         ))}

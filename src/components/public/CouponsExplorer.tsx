@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { Search, X, Loader2, SearchX, ChevronRight, ChevronLeft } from "lucide-react";
-import { CouponCard } from "@/components/public/CouponCard";
+import { CouponTicket } from "@/components/home/CouponTicket";
 import { searchCoupons } from "@/lib/actions-coupons-public";
 import { getTranslator } from "@/lib/i18n";
 import { couponPaginationPages } from "@/lib/coupon-pagination";
@@ -74,8 +74,8 @@ export function CouponsExplorer({ initialCoupons, initialQuery, locale, page, to
 
   return (
     <div>
-      <div className="mx-auto mb-8 max-w-xl">
-        <div className="flex items-center gap-2.5 rounded-full border-2 border-border-strong bg-surface py-2.5 ps-5 pe-3 shadow-sm transition-all duration-300 focus-within:border-accent/40 focus-within:shadow-md">
+      <div className="mb-6 max-w-xl">
+        <div className="flex items-center gap-2.5 rounded-full border-2 border-border-strong bg-surface py-2.5 ps-5 pe-3 shadow-sm transition-all duration-300 focus-within:border-accent focus-within:shadow-md">
           <Search className="h-[18px] w-[18px] shrink-0 text-ink-faint" />
           <input
             value={query}
@@ -84,7 +84,7 @@ export function CouponsExplorer({ initialCoupons, initialQuery, locale, page, to
             inputMode="search"
             placeholder={t("search.placeholder")}
             aria-label={t("search.placeholder")}
-            className="min-w-0 flex-1 border-none bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-faint"
+            className="min-w-0 flex-1 border-none bg-transparent text-base text-ink outline-none placeholder:text-ink-faint"
           />
           {isSearching ? (
             <Loader2 className="h-4 w-4 shrink-0 animate-spin text-ink-faint" />
@@ -114,11 +114,9 @@ export function CouponsExplorer({ initialCoupons, initialQuery, locale, page, to
             </p>
           )}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3">
+          <div className="grid gap-3 lg:grid-cols-2 lg:gap-5">
             {coupons.map((coupon) => (
-              <div key={coupon.id} className="animate-coupon-reveal">
-                <CouponCard coupon={coupon} store={coupon.store} locale={locale} />
-              </div>
+              <CouponTicket key={coupon.id} coupon={coupon} store={coupon.store} />
             ))}
           </div>
         </>
@@ -201,7 +199,7 @@ export function CouponsExplorer({ initialCoupons, initialQuery, locale, page, to
                 <span aria-hidden="true" className="text-ink-faint">…</span>
               )}
               {pageNum === page ? (
-                <span aria-current="page" className="inline-flex h-9 min-w-9 items-center justify-center rounded-lg bg-primary px-2 font-bold text-white">
+                <span aria-current="page" className="inline-flex h-9 min-w-9 items-center justify-center rounded-lg bg-accent px-2 font-bold text-white">
                   {pageNum}
                 </span>
               ) : (
