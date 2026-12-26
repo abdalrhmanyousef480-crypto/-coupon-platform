@@ -46,7 +46,7 @@ export function CouponTicket({ coupon, store }: Props) {
   const action = !code ? t("coupon.getDeal") : copied ? t("coupon.goToStore") : "انسخ الكود";
 
   return (
-    <article className="ticket relative flex min-h-[96px] min-w-0 rounded-md bg-surface-alt md:min-h-[116px]">
+    <article data-reveal="ticket" className="ticket relative flex min-h-[96px] min-w-0 rounded-md bg-surface-alt md:min-h-[116px]">
       <div className="flex min-w-0 flex-1 items-center gap-3 py-3 pe-4 ps-3 md:gap-5 md:p-5">
         <StoreLogo name={store.name} logoUrl={store.logoUrl} size={76} className="h-[60px] w-[60px] rounded-sm md:h-[76px] md:w-[76px]" />
         <div className="min-w-0">

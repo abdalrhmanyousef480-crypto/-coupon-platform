@@ -6,8 +6,10 @@ import { SiteFooter } from "@/components/public/SiteFooter";
 import { CategoryShelf } from "@/components/home/CategoryShelf";
 import { CouponTicket } from "@/components/home/CouponTicket";
 import { HomeArticle } from "@/components/home/HomeArticle";
+import { RevealOnScroll } from "@/components/home/RevealOnScroll";
 import { StoreTag } from "@/components/home/StoreTag";
 import { TagRail } from "@/components/home/TagRail";
+import { Thread } from "@/components/home/Thread";
 import { HeroSearch } from "@/components/public/HeroSearch";
 import { storesForCategoryShelves } from "@/lib/category-shelves";
 import { countCouponsByCategory } from "@/lib/category-coupons";
@@ -66,6 +68,7 @@ export default async function HomePage() {
   return (
     <>
       <SiteHeader locale={locale} />
+      <RevealOnScroll />
       <main>
         {/* Hero + popular stores are one scene: the stores hang from a rope like swing tags. */}
         <section className="overflow-hidden">
@@ -134,7 +137,7 @@ export default async function HomePage() {
           <Section title="متاجر محدّثة مؤخرًا" href="/stores" linkLabel={t("viewAll")}>
             <ul className="grid grid-cols-2 gap-x-5 gap-y-6 md:grid-cols-3 md:gap-x-8 md:gap-y-9 lg:grid-cols-4">
               {updatedStores.map((store) => (
-                <li key={store.id}>
+                <li key={store.id} data-reveal="store">
                   <Link href={storeHubPath(store)} prefetch={false} className="group flex items-center gap-3 md:gap-4">
                     <StoreLogoCss name={store.name} logoUrl={store.logoUrl} size={64} className="h-14 w-14 shrink-0 rounded-full ring-1 ring-border md:h-[72px] md:w-[72px]" />
                     <span className="min-w-0">
@@ -165,10 +168,13 @@ function Section({
   title, href, linkLabel, className, children,
 }: { title: string; href: string; linkLabel: string; className?: string; children: React.ReactNode }) {
   return (
-    <section className={cn("py-14 md:py-16", className)}>
+    <section className={cn("overflow-x-clip py-14 md:py-16", className)}>
       <div className="mx-auto max-w-container px-5">
         <div className="mb-7 flex items-baseline justify-between gap-4 md:mb-9">
-          <h2 className="text-[min(6.4vw,26px)] font-extrabold leading-tight md:text-[34px]">{title}</h2>
+          <div>
+            <h2 className="text-[min(6.4vw,26px)] font-extrabold leading-tight md:text-[34px]">{title}</h2>
+            <Thread />
+          </div>
           <Link href={href} className="shrink-0 font-bold text-accent underline underline-offset-[6px]">{linkLabel}</Link>
         </div>
         {children}

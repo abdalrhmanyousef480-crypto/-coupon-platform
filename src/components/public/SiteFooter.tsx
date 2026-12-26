@@ -44,7 +44,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
   return (
     <>
       <ScrollToTopButton />
-      <footer className="mt-10 border-t border-transparent bg-primary dark:border-border dark:bg-surface pt-12 pb-8 text-white/80 md:pt-16 md:pb-10">
+      <footer className="mt-10 border-t border-transparent bg-accent dark:border-border dark:bg-surface pt-12 pb-8 text-white/80 md:pt-16 md:pb-10">
         <div className="max-w-container mx-auto px-5 md:px-8">
           {/* البراند صف كامل مستقل بكل المقاسات، والأعمدة الثلاثة الروابط
               جنب بعض من الموبايل (grid-cols-3) عشان الفوتر ما يطول عموديًا —
@@ -85,9 +85,9 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
 
           <div className="mt-12 border-t border-white/15 pt-6 md:mt-14">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-[13px] text-white/60">© {year} {t("site.name")}. {t("footer.rights")}</span>
+              <span className="text-[13px] text-white/75">© {year} {t("site.name")}. {t("footer.rights")}</span>
             </div>
-            <p className="mt-3 max-w-2xl text-xs leading-relaxed text-white/50">
+            <p className="mt-3 max-w-2xl text-xs leading-relaxed text-white/70">
               {locale === "ar"
                 ? "قد نحصل على عمولة عند استخدامك لبعض الروابط في هذا الموقع، دون أي تكلفة إضافية عليك."
                 : "We may earn a commission when you use some links on this site, at no extra cost to you."}
