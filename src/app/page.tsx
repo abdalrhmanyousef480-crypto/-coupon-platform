@@ -3,20 +3,19 @@ import { db } from "@/lib/db";
 import { getTranslator } from "@/lib/i18n";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
-import { CouponCard } from "@/components/public/CouponCard";
-import { StoreCard, CategoryCard, ArticleCard } from "@/components/public/ContentCards";
+import { CategoryShelf } from "@/components/home/CategoryShelf";
+import { CouponTicket } from "@/components/home/CouponTicket";
+import { HomeArticle } from "@/components/home/HomeArticle";
+import { StoreTag } from "@/components/home/StoreTag";
+import { TagRail } from "@/components/home/TagRail";
 import { HeroSearch } from "@/components/public/HeroSearch";
+import { storesForCategoryShelves } from "@/lib/category-shelves";
 import { countCouponsByCategory } from "@/lib/category-coupons";
 import { storeHubPath } from "@/lib/store-hub";
 import { storeBrandName } from "@/lib/seo";
 import { StoreLogoCss } from "@/components/ui/StoreLogoCss";
-import { Store, Percent, LayoutGrid, Clock, BookOpen, ShieldCheck, RefreshCw } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-
-/** Extra lift applied only to store/coupon cards on the homepage — a
- *  stronger hover than the site-wide .card-hover default, kept local to
- *  this page via each card's optional `className` passthrough. */
-const PREMIUM_CARD_HOVER = "hover:shadow-2xl hover:-translate-y-1.5";
+import { cn } from "@/lib/utils";
+import { ShieldCheck } from "lucide-react";
 
 /** "رايت بايت | RightBite" → "رايت بايت": keeps the small cards tidy. */
 const shortStoreName = (name: string) => storeBrandName(name.split(/[|｜(]/)[0].trim() || name);
@@ -57,93 +56,90 @@ export default async function HomePage() {
     }),
   ]);
 
-  const categoryCounts = await countCouponsByCategory(categories.map((c) => c.id));
+  const categoryIds = categories.map((c) => c.id);
+  const [categoryCounts, categoryShelves] = await Promise.all([countCouponsByCategory(categoryIds), storesForCategoryShelves(categoryIds)]);
+
+  // «وفر أكثر | مع أفضل أكواد الخصم»: same words, split before «مع».
+  const [heroLead, ...heroTail] = t("hero.title").split(" مع ");
+  const heroRest = heroTail.length ? `مع ${heroTail.join(" مع ")}` : "";
 
   return (
     <>
       <SiteHeader locale={locale} />
       <main>
-        <section className="relative overflow-hidden py-24 text-center md:py-32">
-          {/* Soft navy/coral glow — decorative only, no new content */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-            <div className="absolute -top-32 start-1/2 h-[440px] w-[440px] -translate-x-1/2 rounded-full bg-primary/[0.06] blur-3xl" />
-            <div className="absolute top-4 end-[8%] h-72 w-72 rounded-full bg-accent/[0.10] blur-3xl" />
-            <div className="absolute -bottom-20 start-[6%] h-64 w-64 rounded-full bg-primary/[0.05] blur-3xl" />
+        {/* Hero + popular stores are one scene: the stores hang from a rope like swing tags. */}
+        <section className="overflow-hidden">
+          {/* The paper is a separate layer: its cut corners and holes would otherwise clip the search suggestions. */}
+          <div className="relative z-10 mx-auto max-w-[820px] px-5 pb-11 md:pb-12">
+            {/* The sign hangs by one thread from a pin; the thread meets the paper's holes at 36.5% and 63.5%. */}
+            <div aria-hidden="true" className="absolute inset-x-5 top-3 z-10">
+              <svg viewBox="0 0 100 64" preserveAspectRatio="none" fill="none" height={64} className="block w-full stroke-primary stroke-[2.5] dark:stroke-border-strong">
+                <path d="M36.5 64L50 7L63.5 64" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+              </svg>
+              <span className="absolute start-1/2 top-0 -ms-[7px] h-3.5 w-3.5 rounded-full bg-accent" />
+            </div>
+            <div aria-hidden="true" className="tag-shadow absolute inset-x-5 bottom-11 top-14 md:bottom-12">
+              <div className="hero-paper h-full bg-accent" />
+            </div>
+            <div className="relative px-5 pb-8 pt-[100px] text-center text-white sm:px-8 md:px-14 md:pb-10 md:pt-[104px]">
+              <p className="text-base font-bold md:text-lg">{t("site.name")}</p>
+              {/* One heading, broken where the sentence breathes: a big first line over a full-width second one. */}
+              <h1 className="mt-3 text-[min(7.4vw,46px)] font-extrabold leading-[1.25] tracking-normal text-white md:text-[48px] md:leading-[1.2]">
+                <span className="block text-[1.85em] leading-[1.2] md:text-[1.6em]">{heroLead}</span>{" "}
+                <span className="block whitespace-nowrap">{heroRest}</span>
+              </h1>
+              <p className="mx-auto mb-6 mt-3 max-w-lg text-balance text-base leading-relaxed md:mt-3 md:max-w-2xl md:text-lg md:leading-relaxed">{t("hero.subtitle")}</p>
+              <div className="text-start"><HeroSearch /></div>
+              {verifiedCouponCount > 0 && (
+                <p className="mt-5 flex items-center gap-2 justify-center text-[15px] font-medium">
+                  <ShieldCheck className="h-5 w-5 shrink-0" />
+                  <span><strong className="font-extrabold">{verifiedCouponCount}</strong> {t("trust.verifiedCoupons")}</span>
+                </p>
+              )}
+            </div>
           </div>
 
-          <div className="max-w-container mx-auto px-5">
-            <span className="mb-4 inline-block text-sm font-semibold tracking-wide text-primary underline decoration-accent decoration-1 underline-offset-8 sm:text-base">
-              {t("site.name")}
-            </span>
-            <h1 className="mx-auto mb-5 max-w-3xl text-[42px] font-extrabold leading-[1.35] tracking-normal sm:text-[48px] md:text-[60px] lg:text-[64px]">
-              {t("hero.title")}
-            </h1>
-            <p className="mx-auto mb-10 max-w-lg text-base text-ink-muted md:text-lg">{t("hero.subtitle")}</p>
-            <HeroSearch />
-
-            {verifiedCouponCount > 0 && (
-              <div className="mt-6 flex justify-center">
-                <span className="inline-flex items-center gap-2 rounded-full bg-success-soft px-4 py-1.5 text-[13px] font-semibold text-success ring-1 ring-inset ring-success/15">
-                  <ShieldCheck className="h-4 w-4 shrink-0" />
-                  <span>
-                    <strong className="font-extrabold">{verifiedCouponCount}</strong> {t("trust.verifiedCoupons")}
-                  </span>
-                </span>
-              </div>
-            )}
+          <div className="mx-auto flex max-w-container items-baseline justify-between gap-4 px-5 pb-4">
+            <h2 className="text-[26px] font-extrabold md:text-[34px]">{t("section.popularStores")}</h2>
+            <Link href="/stores" className="shrink-0 font-bold text-accent underline underline-offset-[6px]">{t("viewAll")}</Link>
           </div>
-        </section>
-
-        <Section title={t("section.popularStores")} href="/stores" t={t} icon={Store}>
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-6">
+          <TagRail count={popularStores.length}>
             {popularStores.map((store, i) => (
-              <StoreCard key={store.id} store={store} couponCount={store._count.coupons} t={t} className={PREMIUM_CARD_HOVER} priority={i < 3} />
+              <StoreTag key={store.id} store={store} couponCount={store._count.coupons} countLabel={t("store.couponsCount")} index={i} total={popularStores.length} />
             ))}
+          </TagRail>
+        </section>
+
+        <Section title={t("section.bestCoupons")} href="/coupons" linkLabel="كل الكوبونات" className="pt-2 md:pt-6">
+          <div className="grid gap-3 lg:grid-cols-2 lg:gap-6">
+            {bestCoupons.map((coupon) => <CouponTicket key={coupon.id} coupon={coupon} store={coupon.store} />)}
           </div>
         </Section>
 
-        <section className="relative overflow-hidden border-y border-border bg-surface-alt py-20">
-          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
-          <div className="max-w-container mx-auto px-5">
-            <SectionHead title={t("section.bestCoupons")} href="/coupons" t={t} icon={Percent} />
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {bestCoupons.map((coupon, i) => (
-                <CouponCard key={coupon.id} coupon={coupon} store={coupon.store} locale={locale} className={PREMIUM_CARD_HOVER} priority={i < 3} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <Section title={t("section.categories")} href="/categories" t={t} icon={LayoutGrid}>
-          <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
+        <Section title={t("section.categories")} href="/categories" linkLabel={t("viewAll")}>
+          <ul className="grid grid-cols-2 gap-x-5 gap-y-8 lg:grid-cols-4 lg:gap-x-9 lg:gap-y-14">
             {categories.map((cat) => (
-              <CategoryCard key={cat.id} category={cat} couponCount={categoryCounts[cat.id] ?? 0} locale={locale} />
+              <CategoryShelf key={cat.id} category={cat} count={categoryCounts[cat.id] ?? 0} stores={categoryShelves[cat.id] ?? []} />
             ))}
-          </div>
+          </ul>
         </Section>
 
-        <section className="relative overflow-hidden border-y border-border bg-surface-alt py-20">
-          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
-          <div className="max-w-container mx-auto px-5">
-            <SectionHead title={t("section.latestDeals")} href="/coupons" t={t} icon={Clock} />
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-4">
-              {latestDeals.map((coupon) => (
-                <CouponCard key={coupon.id} coupon={coupon} store={coupon.store} locale={locale} className={PREMIUM_CARD_HOVER} />
-              ))}
-            </div>
+        <Section title={t("section.latestDeals")} href="/coupons" linkLabel="كل الكوبونات">
+          <div className="grid gap-3 lg:grid-cols-2 lg:gap-6">
+            {latestDeals.map((coupon) => <CouponTicket key={coupon.id} coupon={coupon} store={coupon.store} />)}
           </div>
-        </section>
+        </Section>
 
         {updatedStores.length > 0 && (
-          <Section title="متاجر محدّثة مؤخرًا" href="/stores" t={t} icon={RefreshCw}>
-            <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+          <Section title="متاجر محدّثة مؤخرًا" href="/stores" linkLabel={t("viewAll")}>
+            <ul className="grid grid-cols-2 gap-x-5 gap-y-6 md:grid-cols-3 md:gap-x-8 md:gap-y-9 lg:grid-cols-4">
               {updatedStores.map((store) => (
                 <li key={store.id}>
-                  <Link href={storeHubPath(store)} prefetch={false} className="card card-hover group flex h-full min-h-[76px] items-center gap-3 p-3 sm:p-4">
-                    <StoreLogoCss name={store.name} logoUrl={store.logoUrl} size={40} className="h-11 w-11 shrink-0 rounded-md ring-1 ring-border" />
+                  <Link href={storeHubPath(store)} prefetch={false} className="group flex items-center gap-3 md:gap-4">
+                    <StoreLogoCss name={store.name} logoUrl={store.logoUrl} size={64} className="h-14 w-14 shrink-0 rounded-full ring-1 ring-border md:h-[72px] md:w-[72px]" />
                     <span className="min-w-0">
-                      <span className="block text-xs text-ink-muted">كود خصم </span>
-                      <span className="line-clamp-2 text-sm font-bold leading-snug text-primary transition-colors group-hover:text-accent">{shortStoreName(store.name)}</span>
+                      <span className="block text-[13px] text-ink-muted">كود خصم </span>
+                      <span className="line-clamp-2 text-[15px] font-bold leading-snug text-primary transition-colors group-hover:text-accent md:text-[17px]">{shortStoreName(store.name)}</span>
                     </span>
                   </Link>
                 </li>
@@ -153,11 +149,9 @@ export default async function HomePage() {
         )}
 
         {latestArticles.length > 0 && (
-          <Section title={t("section.blog")} href="/blog" t={t} icon={BookOpen}>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {latestArticles.map((article) => (
-                <ArticleCard key={article.id} article={article} locale={locale} />
-              ))}
+          <Section title={t("section.blog")} href="/blog" linkLabel={t("viewAll")} className="pt-0 md:pt-0">
+            <div className="grid gap-9 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-12 md:gap-y-8">
+              {latestArticles.map((article, i) => <HomeArticle key={article.id} article={article} lead={i === 0} />)}
             </div>
           </Section>
         )}
@@ -168,33 +162,17 @@ export default async function HomePage() {
 }
 
 function Section({
-  title, href, t, icon, children,
-}: { title: string; href: string; t: (k: string) => string; icon: LucideIcon; children: React.ReactNode }) {
+  title, href, linkLabel, className, children,
+}: { title: string; href: string; linkLabel: string; className?: string; children: React.ReactNode }) {
   return (
-    <section className="py-20">
-      <div className="max-w-container mx-auto px-5">
-        <SectionHead title={title} href={href} t={t} icon={icon} />
+    <section className={cn("py-14 md:py-16", className)}>
+      <div className="mx-auto max-w-container px-5">
+        <div className="mb-7 flex items-baseline justify-between gap-4 md:mb-9">
+          <h2 className="text-[min(6.4vw,26px)] font-extrabold leading-tight md:text-[34px]">{title}</h2>
+          <Link href={href} className="shrink-0 font-bold text-accent underline underline-offset-[6px]">{linkLabel}</Link>
+        </div>
         {children}
       </div>
     </section>
-  );
-}
-
-function SectionHead({
-  title, href, t, icon: Icon,
-}: { title: string; href: string; t: (k: string) => string; icon: LucideIcon }) {
-  return (
-    <div className="mb-9 flex items-end justify-between gap-4">
-      <div className="flex items-center gap-3.5">
-        <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent ring-1 ring-inset ring-accent/15 sm:flex">
-          <Icon className="h-5 w-5" />
-        </span>
-        <div>
-          <h2 className="text-[26px] font-extrabold leading-tight tracking-tight text-primary md:text-[28px]">{title}</h2>
-          <span aria-hidden="true" className="mt-2 block h-[3px] w-10 rounded-full bg-gradient-to-r from-accent to-accent-hover" />
-        </div>
-      </div>
-      <Link href={href} className="btn-outline btn-sm shrink-0">{t("viewAll")}</Link>
-    </div>
   );
 }
