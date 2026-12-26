@@ -70,7 +70,7 @@ export function HeroSearch() {
   return (
     <div ref={containerRef} className="relative mx-auto max-w-xl">
       <form action="/coupons">
-        <div className="flex items-center gap-2 rounded-full border-2 border-border-strong bg-surface py-2 ps-4 pe-2 sm:gap-3 sm:py-2.5 sm:ps-6 sm:pe-2.5 shadow-lg transition-all duration-300 focus-within:border-accent/40 focus-within:shadow-[0_20px_48px_rgba(20,33,61,0.14)]">
+        <div className="flex items-center gap-2 rounded-full border-2 border-border-strong bg-surface py-2 ps-4 pe-2 sm:gap-3 sm:py-2.5 sm:ps-6 sm:pe-2.5 shadow-lg transition-shadow duration-300 focus-within:ring-4 focus-within:ring-white/35">
           <Search className="h-5 w-5 shrink-0 text-ink-faint" />
           <input
             name="q"
@@ -81,7 +81,7 @@ export function HeroSearch() {
             onKeyDown={(e) => { if (e.key === "Escape") setIsOpen(false); }}
             placeholder="ابحث عن متجر أو كوبون..."
             autoComplete="off"
-            className="min-w-0 flex-1 border-none bg-transparent text-[15.5px] outline-none"
+            className="min-w-0 flex-1 border-none bg-transparent text-base text-ink outline-none placeholder:text-ink-muted"
           />
           {query && (
             <button type="button" onClick={handleClear} className="icon-btn-sm shrink-0" title="مسح البحث">
@@ -93,7 +93,7 @@ export function HeroSearch() {
       </form>
 
       {isOpen && (
-        <div className="absolute inset-x-0 top-[calc(100%+10px)] z-30 overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
+        <div className="absolute inset-x-0 top-[calc(100%+10px)] z-30 overflow-hidden rounded-2xl border border-border bg-surface text-ink shadow-2xl">
           {suggestions.length > 0 ? (
             <ul className="max-h-80 divide-y divide-border overflow-y-auto">
               {suggestions.map((item) => (
