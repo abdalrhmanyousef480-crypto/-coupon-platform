@@ -3,11 +3,13 @@ import { db } from "@/lib/db";
 import { getTranslator } from "@/lib/i18n";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
+import { CategoryShelf } from "@/components/home/CategoryShelf";
 import { CouponTicket } from "@/components/home/CouponTicket";
 import { HomeArticle } from "@/components/home/HomeArticle";
 import { StoreTag } from "@/components/home/StoreTag";
 import { TagRail } from "@/components/home/TagRail";
 import { HeroSearch } from "@/components/public/HeroSearch";
+import { storesForCategoryShelves } from "@/lib/category-shelves";
 import { countCouponsByCategory } from "@/lib/category-coupons";
 import { storeHubPath } from "@/lib/store-hub";
 import { storeBrandName } from "@/lib/seo";
@@ -54,7 +56,8 @@ export default async function HomePage() {
     }),
   ]);
 
-  const categoryCounts = await countCouponsByCategory(categories.map((c) => c.id));
+  const categoryIds = categories.map((c) => c.id);
+  const [categoryCounts, categoryShelves] = await Promise.all([countCouponsByCategory(categoryIds), storesForCategoryShelves(categoryIds)]);
 
   // «وفر أكثر | مع أفضل أكواد الخصم»: same words, split before «مع».
   const [heroLead, ...heroTail] = t("hero.title").split(" مع ");
@@ -114,14 +117,9 @@ export default async function HomePage() {
         </Section>
 
         <Section title={t("section.categories")} href="/categories" linkLabel={t("viewAll")}>
-          <ul className="grid grid-cols-2 gap-x-6 md:gap-x-14">
+          <ul className="grid grid-cols-2 gap-x-5 gap-y-8 lg:grid-cols-4 lg:gap-x-9 lg:gap-y-14">
             {categories.map((cat) => (
-              <li key={cat.id} className="border-t-2 border-primary">
-                <Link href={`/category/${cat.slug}`} prefetch={false} className="flex h-full flex-col justify-between gap-1 py-4 text-primary transition-colors hover:text-accent md:flex-row md:items-baseline md:py-6">
-                  <span className="text-2xl font-extrabold leading-tight md:text-[44px]">{cat.nameAr}</span>
-                  <span className="text-[14px] text-ink-muted md:text-lg">{categoryCounts[cat.id] ?? 0} كوبون</span>
-                </Link>
-              </li>
+              <CategoryShelf key={cat.id} category={cat} count={categoryCounts[cat.id] ?? 0} stores={categoryShelves[cat.id] ?? []} />
             ))}
           </ul>
         </Section>
@@ -170,7 +168,7 @@ function Section({
     <section className={cn("py-16 md:py-28", className)}>
       <div className="mx-auto max-w-container px-5">
         <div className="mb-7 flex items-baseline justify-between gap-4 md:mb-12">
-          <h2 className="text-[32px] font-extrabold leading-tight md:text-[56px]">{title}</h2>
+          <h2 className="text-[26px] font-extrabold leading-tight md:text-[56px]">{title}</h2>
           <Link href={href} className="shrink-0 font-bold text-accent underline underline-offset-[6px] md:text-lg">{linkLabel}</Link>
         </div>
         {children}
