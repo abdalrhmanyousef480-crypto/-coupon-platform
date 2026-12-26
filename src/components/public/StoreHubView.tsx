@@ -276,7 +276,7 @@ export function StoreHubView({
               <section aria-label={`صورة كود خصم ${store.name}`} className="mx-auto max-w-[420px]">
                 {images.main.map((img, i) => (
                   <figure key={img.url}>
-                    <Image src={img.url} alt={img.alt} width={img.width} height={img.width} unoptimized loading={i === 0 ? "eager" : "lazy"}
+                    <Image src={img.url} alt={img.alt} width={img.width} height={img.width} unoptimized loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"}
                       className="h-auto w-full rounded-md shadow-lg" />
                     <figcaption className="px-1 pt-3 text-center text-sm text-ink-muted">{img.alt}</figcaption>
                   </figure>

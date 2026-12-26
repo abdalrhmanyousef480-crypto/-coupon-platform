@@ -66,11 +66,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body>
-        {/* GA4 عبر next/script بـ strategy="afterInteractive" (الطريقة الموصى
-            فيها رسميًا من Next.js لسكربتات الطرف الثالث) — يتحمّل بعد ما
-            الصفحة تصير تفاعلية، مو أثناء الرندر الأولي، عشان ما يأثر على
-            LCP. لا تحوّله لـ <script> خام جوا <head>. */}
-        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} strategy="afterInteractive" />
+        {/* GA4: الأوامر تنحفظ بـ dataLayer من البداية، وملف gtag.js الثقيل (185KB) يتحمّل
+            مع أول تفاعل من الزائر (لمس/تمرير/ماوس/كيبورد) أو بعد 4 ثواني من اكتمال
+            الصفحة، عشان ما يعلّق الجوال وقت الفتح. ما يضيع حدث: كل شي ينرسل لما يوصل الملف. */}
         <Script id="ga4-init" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
@@ -82,6 +80,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             } catch (e) {}
             gtag('js', new Date());
             gtag('config', '${GA_MEASUREMENT_ID}');
+            (function () {
+              var done = false, events = ['pointerdown', 'touchstart', 'scroll', 'mousemove', 'keydown'];
+              function load() {
+                if (done) return;
+                done = true;
+                events.forEach(function (e) { removeEventListener(e, load); });
+                var s = document.createElement('script');
+                s.async = true;
+                s.src = 'https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}';
+                document.head.appendChild(s);
+              }
+              events.forEach(function (e) { addEventListener(e, load, { passive: true }); });
+              function later() { setTimeout(load, 4000); }
+              if (document.readyState === 'complete') later(); else addEventListener('load', later);
+            })();
           `}
         </Script>
         <AnalyticsGuard />

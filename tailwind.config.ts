@@ -18,7 +18,7 @@ const LIGHT: Record<string, string> = {
   primary: "#14213D", "primary-hover": "#1E2E52", "primary-fg": "#14213D",
   accent: "#6B1A2B", "accent-hover": "#551321", "accent-deep": "#4D1821", "accent-fg": "#6B1A2B", "accent-soft": "#F7EBED",
   surface: "#FFFFFF", "surface-alt": "#F4F3EF", bg: "#FAFAF8",
-  ink: "#1A1D29", "ink-muted": "#686F7D", "ink-faint": "#6D7787",
+  ink: "#1A1D29", "ink-muted": "#686F7D", "ink-faint": "#657080",
   border: "#E7E5E0", "border-strong": "#D8D6CF",
   success: "#0C7E46", "success-fg": "#0C7E46", "success-soft": "#E7F6EE",
   warning: "#D97706", "warning-fg": "#D97706", "warning-soft": "#FEF3E2",
