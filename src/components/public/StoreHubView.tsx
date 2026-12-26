@@ -201,8 +201,9 @@ export function StoreHubView({
                 </div>
               </div>
               <div className="min-w-0 pt-6 md:pt-8">
-                <h1 className="text-[28px] font-extrabold leading-tight text-white md:text-[44px]">
-                  {h1}
+                {/* Same H1 text on two deliberate lines, so a store name never splits next to the logo. */}
+                <h1 className="font-extrabold text-white">
+                  <StoreTitle phrase={h1} />
                   {heading.fullName && (
                     <span className="block text-base font-bold text-white/70 md:text-xl">{heading.fullName}</span>
                   )}
@@ -406,6 +407,28 @@ export function StoreHubView({
           storeName={brand} href={destination(primary)} targetId={couponAnchorId(primary.slug)} />
       )}
       <SiteFooter locale={locale} />
+    </>
+  );
+}
+
+const TITLE_LEAD = "كود خصم ";
+
+/** "كود خصم" small, the store name large under it; longer names get a smaller size. */
+export function StoreTitle({ phrase }: { phrase: string }) {
+  const lead = phrase.startsWith(TITLE_LEAD) ? TITLE_LEAD : "";
+  const name = phrase.slice(lead.length);
+  // "ماي بروتين Myprotein": when it needs two lines, break between the two languages.
+  const parts = name.match(/^([\u0600-\u06FF\s/-]+?)\s+([(A-Za-z].*)$/)?.slice(1) ?? [name];
+  const longest = Math.max(...parts.map((p) => p.length));
+  const size = name.length <= 11 ? "text-[min(8.4vw,33px)] md:text-[46px]"
+    : longest <= 14 ? "text-[min(7vw,28px)] md:text-[44px]"
+    : "text-[min(5.9vw,24px)] md:text-[40px]";
+  return (
+    <>
+      {lead && <span className="block text-[19px] font-bold leading-snug text-white/85 md:text-2xl">{lead}</span>}
+      <span className={`block text-balance leading-tight ${size}`}>
+        {parts.length === 2 ? <><span className="inline-block">{parts[0]}</span>{" "}<span className="inline-block">{parts[1]}</span></> : name}
+      </span>
     </>
   );
 }
