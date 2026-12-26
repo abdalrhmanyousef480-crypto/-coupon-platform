@@ -92,6 +92,19 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                 : "We may earn a commission when you use some links on this site, at no extra cost to you."}
             </p>
           </div>
+
+          {/* Who built the site (owner's request). nofollow: a credit repeated on every page is not an editorial link. */}
+          <p className="mt-6 text-center text-[13.5px] leading-relaxed text-white/80">
+            {locale === "ar" ? "صُمّم هذا الموقع وبُني بعناية على يد " : "Designed and built with care by "}
+            <a
+              href="https://cabratech.company/"
+              target="_blank"
+              rel="nofollow noopener"
+              className="inline-block py-1 font-bold text-white underline decoration-white/40 underline-offset-4 transition-colors hover:decoration-white"
+            >
+              {locale === "ar" ? "كابرا تك" : "Cabratech"}
+            </a>
+          </p>
         </div>
       </footer>
     </>
