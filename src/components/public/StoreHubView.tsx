@@ -176,13 +176,15 @@ export function StoreHubView({
 
   const destination = (c: Coupon) => c.affiliateUrl || c.storeUrl || store.website;
   
+  const hasSeveralCodes = Boolean(primary) && others.length > 0;
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SiteHeader locale={locale} />
       <main className="overflow-x-clip bg-bg">
         <section className="bg-accent text-white dark:bg-surface-alt">
-          <div className="max-w-container mx-auto px-5 pb-7 pt-6 md:pb-10 md:pt-8">
+          <div className={`max-w-container mx-auto px-5 pt-6 md:pb-10 md:pt-8 ${hasSeveralCodes ? "pb-5" : "pb-7"}`}>
             <div className="[&_a]:text-white/75 [&_a:hover]:text-white [&_*]:text-white/90">
               <Breadcrumbs items={[
                 { label: t("nav.stores"), href: "/stores" },
@@ -216,7 +218,7 @@ export function StoreHubView({
                   className="text-[15px] leading-relaxed text-white/80 md:text-base" buttonClassName="text-white" />
               </div>
             )}
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
+            <div className={`flex flex-wrap gap-x-5 gap-y-1 md:mt-4 ${hasSeveralCodes ? "mt-2.5" : "mt-4"}`}>
               {codeCount > 0 && (
                 <span className="text-sm font-bold">{countLabel}</span>
               )}
@@ -230,36 +232,27 @@ export function StoreHubView({
           </div>
         </section>
 
-        <div className="max-w-container mx-auto mt-6 flex md:mt-8 flex-wrap items-start gap-7 px-5 pb-16">
+        <div className={`max-w-container mx-auto flex flex-wrap items-start gap-7 px-5 pb-16 md:mt-8 ${hasSeveralCodes ? "mt-4" : "mt-6"}`}>
           <div className="min-w-0 flex-[999_1_560px] space-y-10">
-            {primary ? (
-              <CodeCard
-                store={store}
-                coupon={primary}
-                heading={cardHeading(primary)}
-                brand={brand}
-                href={destination(primary)}
-                elevated
-              />
-            ) : (
+            {!primary ? (
               <p className="rounded-lg border border-dashed border-border bg-surface py-10 text-center text-ink-muted">
                 لا توجد كوبونات متاحة حاليًا لمتجر {store.name}
               </p>
-            )}
-
-            {/* The codes stay together: other codes sit right under the main one. */}
-            {others.length > 0 && (
-              <section aria-labelledby="more-codes" className="!mt-8">
-                <div className="flex items-center justify-between gap-3">
-                  <RibbonTitle id="more-codes" wrap>كوبونات فعّالة أخرى</RibbonTitle>
-                  <span className="shrink-0 text-sm font-bold text-ink-muted">{others.length === 1 ? "كود واحد" : others.length === 2 ? "كودان" : `${others.length} أكواد`}</span>
-                </div>
-                <div className="mt-5 space-y-4">
-                  {others.map((c) => (
-                    <CodeCard key={c.id} store={store} coupon={c} heading={otherCardHeading(c)} brand={brand} href={destination(c)} />
+            ) : !hasSeveralCodes ? (
+              <CodeCard coupon={primary} heading={cardHeading(primary)} brand={brand} href={destination(primary)} main />
+            ) : (
+              /* Two codes or more: one ticket with a tear line between the codes, so every
+                 code is in view at once (owner's pick, 26 Dec 2026). */
+              <div className="tag-shadow">
+                <CodeCard coupon={primary} heading={cardHeading(primary)} brand={brand} href={destination(primary)} main part="first" />
+                <section aria-labelledby="more-codes">
+                  <h2 id="more-codes" className="sr-only">كوبونات فعّالة أخرى</h2>
+                  {others.map((c, i) => (
+                    <CodeCard key={c.id} coupon={c} heading={otherCardHeading(c)} brand={brand} href={destination(c)}
+                      part={i === others.length - 1 ? "last" : "middle"} />
                   ))}
-                </div>
-              </section>
+                </section>
+              </div>
             )}
 
             {/* Quick facts from the store's shopping info, under the last code. */}
@@ -445,24 +438,33 @@ function otherCardHeading(c: Coupon): string {
   return c.titleAr?.replace(/\s*[|｜]\s*/g, " ").trim() || cardHeading(c);
 }
 
-/** One code ticket: heading + status, the code, and the copy stub. */
-function CodeCard({ store, coupon, heading, brand, href, elevated = false }: {
-  store: Store; coupon: Coupon; heading: string; brand: string; href: string; elevated?: boolean;
+// -mt-px: the parts overlap by a pixel so no seam shows between them.
+const PARTS = {
+  first: "ticket-first rounded-t-md",
+  middle: "ticket-middle -mt-px",
+  last: "ticket-last -mt-px rounded-b-md",
+};
+
+/** One code: a ticket of its own, or one part of the ticket that holds all the store's codes. */
+function CodeCard({ coupon, heading, brand, href, main = false, part }: {
+  coupon: Coupon; heading: string; brand: string; href: string; main?: boolean; part?: keyof typeof PARTS;
 }) {
-  void store;
   const pill = isCode(coupon) ? "كوبون فعال" : "عرض فعال";
+  const Heading = main ? "h2" : "h3";
   return (
     <article
       id={couponAnchorId(coupon.slug)}
       aria-label={heading}
-      className="scroll-mt-24"
+      className={`scroll-mt-24 ${part ? `bg-surface px-5 md:px-7 ${PARTS[part]}` : ""}`}
     >
-      <HubCodeActions couponId={coupon.id} code={coupon.type === "CODE" ? coupon.code : null} storeName={brand} href={href} large={elevated}>
-        {elevated
-          ? <h2 className="text-[min(4vw,17px)] font-extrabold leading-snug text-primary md:text-xl">{heading}</h2>
-          : <h3 className="text-[15px] font-extrabold leading-snug text-primary md:text-lg">{heading}</h3>}
-        <span className="mt-0.5 block text-[13.5px] font-bold text-success md:text-[15px]">{pill}</span>
-      </HubCodeActions>
+      <div className={part ? `py-4 md:py-6 ${part === "first" ? "" : "border-t-2 border-dashed border-border-strong"}` : undefined}>
+        <HubCodeActions couponId={coupon.id} code={coupon.type === "CODE" ? coupon.code : null} storeName={brand} href={href} joined={Boolean(part)}>
+          <div className={part ? "flex items-baseline justify-between gap-3" : undefined}>
+            <Heading className="text-[min(4vw,17px)] font-extrabold leading-snug text-primary md:text-xl">{heading}</Heading>
+            <span className={`block shrink-0 text-[13.5px] font-bold text-success md:text-[15px] ${part ? "" : "mt-0.5"}`}>{pill}</span>
+          </div>
+        </HubCodeActions>
+      </div>
     </article>
   );
 }
