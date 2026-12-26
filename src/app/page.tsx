@@ -62,18 +62,25 @@ export default async function HomePage() {
       <main>
         {/* Hero + popular stores are one scene: the stores hang from the rail like swing tags. */}
         <section className="overflow-hidden">
-          <div className="mx-auto max-w-container px-5 pb-12 pt-10 md:grid md:grid-cols-[1.35fr_1fr] md:items-end md:gap-14 md:pb-16 md:pt-20">
-            <div>
-              <p className="mb-3 text-base font-bold text-primary md:text-lg">{t("site.name")}</p>
-              <h1 className="text-[42px] font-extrabold leading-[1.2] tracking-normal sm:text-[60px] md:text-[72px] lg:text-[88px] lg:leading-[1.12]">
+          <div aria-hidden="true" className="h-1.5 bg-primary" />
+          {/* The paper is a separate layer: its cut corners and holes would otherwise clip the search suggestions. */}
+          <div className="relative z-10 mx-auto max-w-[920px] px-5 pb-11 md:pb-16">
+            <div aria-hidden="true" className="absolute inset-x-5 top-0 z-10">
+              <span className="absolute start-[36.5%] h-14 w-0.5 -translate-x-px bg-primary rtl:translate-x-px dark:bg-border-strong" />
+              <span className="absolute end-[36.5%] h-14 w-0.5 translate-x-px bg-primary rtl:-translate-x-px dark:bg-border-strong" />
+            </div>
+            <div aria-hidden="true" className="tag-shadow absolute inset-x-5 bottom-11 top-9 md:bottom-16">
+              <div className="hero-paper h-full bg-accent" />
+            </div>
+            <div className="relative px-5 pb-8 pt-[88px] text-white sm:px-8 md:px-16 md:pb-14 md:pt-28 md:text-center">
+              <p className="mb-2 text-base font-bold md:text-lg">{t("site.name")}</p>
+              <h1 className="text-[38px] font-extrabold leading-[1.22] tracking-normal text-white sm:text-[52px] md:text-[76px] md:leading-[1.16]">
                 {t("hero.title")}
               </h1>
-            </div>
-            <div className="mt-5 md:mt-0">
-              <p className="mb-6 max-w-lg text-[17px] leading-relaxed md:text-xl md:leading-relaxed">{t("hero.subtitle")}</p>
-              <HeroSearch />
+              <p className="mb-6 mt-4 max-w-lg text-[17px] leading-relaxed md:mx-auto md:mb-8 md:max-w-2xl md:text-xl md:leading-relaxed">{t("hero.subtitle")}</p>
+              <div className="text-start"><HeroSearch /></div>
               {verifiedCouponCount > 0 && (
-                <p className="mt-5 flex items-center gap-2 text-[15px] font-medium text-primary">
+                <p className="mt-5 flex items-center gap-2 text-[15px] font-medium md:justify-center">
                   <ShieldCheck className="h-5 w-5 shrink-0" />
                   <span><strong className="font-extrabold">{verifiedCouponCount}</strong> {t("trust.verifiedCoupons")}</span>
                 </p>

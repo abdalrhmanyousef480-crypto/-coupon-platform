@@ -91,6 +91,11 @@ h1, h2, h3, h4 {
     clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%, 0 20px);
     mask: radial-gradient(circle 6px at 50% 17px, transparent 96%, #000);
   }
+  .hero-paper {
+    clip-path: polygon(34px 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%, 0 34px);
+    mask: radial-gradient(circle 8px at 27% 20px, transparent 96%, #000) right / 50.1% 100% no-repeat,
+          radial-gradient(circle 8px at 73% 20px, transparent 96%, #000) left / 50.1% 100% no-repeat;
+  }
   .ticket { --stub: 112px; mask: radial-gradient(circle 9px at var(--stub) 0, transparent 96%, #000) top / 100% 51% no-repeat,
                                radial-gradient(circle 9px at var(--stub) 100%, transparent 96%, #000) bottom / 100% 51% no-repeat; overflow: hidden; }
   .ticket-stub { width: var(--stub); border-inline-start: 2px dashed rgb(255 255 255 / 0.65); }
