@@ -56,6 +56,10 @@ export default async function HomePage() {
 
   const categoryCounts = await countCouponsByCategory(categories.map((c) => c.id));
 
+  // «وفر أكثر | مع أفضل أكواد الخصم»: same words, split before «مع».
+  const [heroLead, ...heroTail] = t("hero.title").split(" مع ");
+  const heroRest = heroTail.length ? `مع ${heroTail.join(" مع ")}` : "";
+
   return (
     <>
       <SiteHeader locale={locale} />
@@ -72,15 +76,17 @@ export default async function HomePage() {
             <div aria-hidden="true" className="tag-shadow absolute inset-x-5 bottom-11 top-9 md:bottom-16">
               <div className="hero-paper h-full bg-accent" />
             </div>
-            <div className="relative px-5 pb-8 pt-[88px] text-white sm:px-8 md:px-16 md:pb-14 md:pt-28 md:text-center">
-              <p className="mb-2 text-base font-bold md:text-lg">{t("site.name")}</p>
-              <h1 className="text-[38px] font-extrabold leading-[1.22] tracking-normal text-white sm:text-[52px] md:text-[76px] md:leading-[1.16]">
-                {t("hero.title")}
+            <div className="relative px-5 pb-8 pt-[80px] text-center text-white sm:px-8 md:px-16 md:pb-14 md:pt-24">
+              <p className="text-base font-bold md:text-lg">{t("site.name")}</p>
+              {/* One heading, broken where the sentence breathes: a big first line over a full-width second one. */}
+              <h1 className="mt-3 text-[min(7.4vw,46px)] font-extrabold leading-[1.25] tracking-normal text-white md:text-[64px] md:leading-[1.2]">
+                <span className="block text-[1.85em] leading-[1.2] md:text-[1.6em]">{heroLead}</span>{" "}
+                <span className="block whitespace-nowrap">{heroRest}</span>
               </h1>
-              <p className="mb-6 mt-4 max-w-lg text-[17px] leading-relaxed md:mx-auto md:mb-8 md:max-w-2xl md:text-xl md:leading-relaxed">{t("hero.subtitle")}</p>
+              <p className="mx-auto mb-6 mt-3 max-w-lg text-balance text-base leading-relaxed md:mb-8 md:mt-5 md:max-w-2xl md:text-xl md:leading-relaxed">{t("hero.subtitle")}</p>
               <div className="text-start"><HeroSearch /></div>
               {verifiedCouponCount > 0 && (
-                <p className="mt-5 flex items-center gap-2 text-[15px] font-medium md:justify-center">
+                <p className="mt-5 flex items-center gap-2 justify-center text-[15px] font-medium">
                   <ShieldCheck className="h-5 w-5 shrink-0" />
                   <span><strong className="font-extrabold">{verifiedCouponCount}</strong> {t("trust.verifiedCoupons")}</span>
                 </p>
@@ -100,8 +106,8 @@ export default async function HomePage() {
           </TagRail>
         </section>
 
-        <Section title={t("section.bestCoupons")} href="/coupons" linkLabel={t("viewAll")} className="bg-surface-alt">
-          <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+        <Section title={t("section.bestCoupons")} href="/coupons" linkLabel="كل الكوبونات" className="pt-2 md:pt-6">
+          <div className="grid gap-3 lg:grid-cols-2 lg:gap-6">
             {bestCoupons.map((coupon) => <CouponTicket key={coupon.id} coupon={coupon} store={coupon.store} />)}
           </div>
         </Section>
@@ -119,8 +125,8 @@ export default async function HomePage() {
           </ul>
         </Section>
 
-        <Section title={t("section.latestDeals")} href="/coupons" linkLabel={t("viewAll")} className="bg-surface-alt">
-          <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+        <Section title={t("section.latestDeals")} href="/coupons" linkLabel="كل الكوبونات">
+          <div className="grid gap-3 lg:grid-cols-2 lg:gap-6">
             {latestDeals.map((coupon) => <CouponTicket key={coupon.id} coupon={coupon} store={coupon.store} />)}
           </div>
         </Section>
