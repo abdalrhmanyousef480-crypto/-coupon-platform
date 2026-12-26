@@ -92,6 +92,18 @@ h1, h2, h3, h4 {
     mask: radial-gradient(circle 6px at 50% 17px, transparent 96%, #000);
   }
   .ribbon { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 16px 50%); }
+  /* Dark mode only: the lamp over the hero sign, and the light that follows the visitor (NightGlow). */
+  .night-lamp {
+    position: absolute; top: 0; left: 50%; width: 100vw; height: 620px; transform: translateX(-50%); pointer-events: none;
+    background: radial-gradient(ellipse 46% 13% at 50% 18px, rgb(var(--c-accent-fg) / 0.32), transparent 70%),
+                radial-gradient(ellipse 80% 90% at 50% 0, rgb(var(--c-accent) / 0.55), transparent 72%);
+  }
+  .night-glow {
+    position: absolute; left: -55vmax; top: -55vmax; width: 110vmax; height: 110vmax; transform: translate3d(50vw, 20vh, 0); will-change: transform;
+    background: radial-gradient(circle closest-side, rgb(var(--c-accent-hover) / 0.5), rgb(var(--c-accent) / 0.22) 45%, transparent);
+  }
+  .dark .hero-paper { background-image: radial-gradient(ellipse 80% 60% at 50% 0, rgb(var(--c-accent-fg) / 0.28), transparent 75%); }
+  .dark .ticket { background-color: rgb(var(--c-surface-alt) / 0.82); }
   .hero-paper {
     clip-path: polygon(34px 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%, 0 34px);
     mask: radial-gradient(circle 8px at 29.8% 20px, transparent 96%, #000) right / 52% 100% no-repeat,
