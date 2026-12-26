@@ -126,7 +126,7 @@ const config: Config = {
     plugin(({ addBase }) => {
       addBase({
         // لوحة التحكم تبقى فاتحة دائمًا حتى لو الموقع داكن.
-        ":root, .admin-shell": { ...toVars(LIGHT), colorScheme: "light" },
+        ":root, .admin-shell": { ...toVars(LIGHT), colorScheme: "only light" },
         ".dark": { ...toVars(DARK), colorScheme: "dark" },
       });
     }),
