@@ -13,7 +13,7 @@ for (const w of [390, 1366]) {
     tickets: [...document.querySelectorAll(".ticket")].map(e => e.innerText.replace(/\n/g, " | ")),
     shelves: [...document.querySelectorAll('main a[href^="/category/"]')].map(e => e.innerText.replace(/\n/g, " ") + " <- " + [...e.closest("li").querySelectorAll("img,[role=img]")].map(i => i.alt || i.getAttribute("aria-label")).join(" / ")),
     broken: [...document.images].filter(i => i.complete && !i.naturalWidth).map(i => i.src.slice(0, 140)), title: document.title, canon: document.querySelector("link[rel=canonical]")?.href
-  })))));
+  }))));
   if (w === 390) { await g.evaluate(() => scrollTo(0, 0)); await g.locator(".ticket-stub").first().click(); await g.waitForTimeout(500); console.log("COPY", await g.locator(".ticket-stub").first().innerText());
     await g.fill('main input[name="q"], main form input', "نون"); await g.waitForTimeout(2500); console.log("SEARCH", (await g.locator("main form").first().evaluate(e => e.parentElement.innerText)).slice(0, 200)); }
   console.log("BAD", JSON.stringify(bad)); await g.close();
