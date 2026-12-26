@@ -145,7 +145,7 @@ export function CouponsExplorer({ initialCoupons, initialQuery, locale, page, to
               )}
             </Link>
           ) : (
-            <span className="btn-outline btn-lg pointer-events-none inline-flex min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap opacity-40" aria-hidden="true">
+            <span className="btn-outline btn-lg pointer-events-none inline-flex min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap border-border font-normal text-ink-muted" aria-hidden="true">
               {locale === "ar" ? (
                 <>
                   السابق <ChevronRight className="h-4 w-4" />
@@ -171,7 +171,7 @@ export function CouponsExplorer({ initialCoupons, initialQuery, locale, page, to
               )}
             </Link>
           ) : (
-            <span className="btn-outline btn-lg pointer-events-none inline-flex min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap opacity-40" aria-hidden="true">
+            <span className="btn-outline btn-lg pointer-events-none inline-flex min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap border-border font-normal text-ink-muted" aria-hidden="true">
               {locale === "ar" ? (
                 <>
                   <ChevronLeft className="h-4 w-4" /> التالي

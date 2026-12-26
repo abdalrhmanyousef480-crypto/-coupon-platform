@@ -38,13 +38,13 @@ export default async function BlogPage() {
               {/* أحدث مقال بغلاف كبير وجنبه مقالين، وبعدهم الباقي صفوف — مثل قسم المدونة بالرئيسية. */}
               <div className="grid gap-9 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-12 md:gap-y-8">
                 {articles.slice(0, 3).map((article, i) => (
-                  <HomeArticle key={article.id} article={article} lead={i === 0} categoryName={article.category?.nameAr} />
+                  <HomeArticle key={article.id} article={article} lead={i === 0} as="h2" priority={i === 0} categoryName={article.category?.nameAr} />
                 ))}
               </div>
               {articles.length > 3 && (
                 <div className="mt-9 grid gap-9 md:mt-12 md:grid-cols-2 md:gap-x-12 md:gap-y-10 md:border-t md:border-border md:pt-12">
                   {articles.slice(3).map((article) => (
-                    <HomeArticle key={article.id} article={article} lead={false} categoryName={article.category?.nameAr} />
+                    <HomeArticle key={article.id} article={article} lead={false} as="h2" categoryName={article.category?.nameAr} />
                   ))}
                 </div>
               )}
