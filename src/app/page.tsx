@@ -61,19 +61,19 @@ export default async function HomePage() {
       <SiteHeader locale={locale} />
       <main>
         {/* Hero + popular stores are one scene: the stores hang from the rail like swing tags. */}
-        <section className="overflow-hidden bg-accent text-white dark:bg-primary">
+        <section className="overflow-hidden">
           <div className="mx-auto max-w-container px-5 pb-12 pt-10 md:grid md:grid-cols-[1.35fr_1fr] md:items-end md:gap-14 md:pb-16 md:pt-20">
             <div>
-              <p className="mb-3 text-base font-bold md:text-lg">{t("site.name")}</p>
-              <h1 className="text-[42px] font-extrabold leading-[1.2] tracking-normal text-white sm:text-[60px] md:text-[72px] lg:text-[88px] lg:leading-[1.12]">
+              <p className="mb-3 text-base font-bold text-primary md:text-lg">{t("site.name")}</p>
+              <h1 className="text-[42px] font-extrabold leading-[1.2] tracking-normal sm:text-[60px] md:text-[72px] lg:text-[88px] lg:leading-[1.12]">
                 {t("hero.title")}
               </h1>
             </div>
             <div className="mt-5 md:mt-0">
-              <p className="mb-6 max-w-lg text-[17px] leading-relaxed text-white md:text-xl md:leading-relaxed">{t("hero.subtitle")}</p>
+              <p className="mb-6 max-w-lg text-[17px] leading-relaxed md:text-xl md:leading-relaxed">{t("hero.subtitle")}</p>
               <HeroSearch />
               {verifiedCouponCount > 0 && (
-                <p className="mt-5 flex items-center gap-2 text-[15px] font-medium text-white">
+                <p className="mt-5 flex items-center gap-2 text-[15px] font-medium text-primary">
                   <ShieldCheck className="h-5 w-5 shrink-0" />
                   <span><strong className="font-extrabold">{verifiedCouponCount}</strong> {t("trust.verifiedCoupons")}</span>
                 </p>
@@ -82,10 +82,10 @@ export default async function HomePage() {
           </div>
 
           <div className="mx-auto flex max-w-container items-baseline justify-between gap-4 px-5 pb-4">
-            <h2 className="text-[26px] font-extrabold text-white md:text-4xl">{t("section.popularStores")}</h2>
-            <Link href="/stores" className="shrink-0 font-bold text-white underline underline-offset-[6px]">{t("viewAll")}</Link>
+            <h2 className="text-[26px] font-extrabold md:text-4xl">{t("section.popularStores")}</h2>
+            <Link href="/stores" className="shrink-0 font-bold text-accent underline underline-offset-[6px]">{t("viewAll")}</Link>
           </div>
-          <div aria-hidden="true" className="h-1.5 bg-primary dark:bg-accent" />
+          <div aria-hidden="true" className="h-1.5 bg-primary" />
           <TagRail>
             {popularStores.map((store, i) => (
               <StoreTag key={store.id} store={store} couponCount={store._count.coupons} countLabel={t("store.couponsCount")} index={i} />

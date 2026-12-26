@@ -86,7 +86,7 @@ h1, h2, h3, h4 {
   /* ---------- Homepage: swing tags + tear-off tickets ---------- */
   .tag-rail { scrollbar-width: none; }
   .tag-rail::-webkit-scrollbar { display: none; }
-  .tag-shadow { filter: drop-shadow(0 14px 16px rgb(10 13 24 / 0.28)); }
+  .tag-shadow { filter: drop-shadow(0 12px 14px rgb(10 13 24 / 0.2)); }
   .tag-paper {
     clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%, 0 20px);
     mask: radial-gradient(circle 6px at 50% 17px, transparent 96%, #000);
