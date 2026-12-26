@@ -46,6 +46,9 @@ export const SITE_NAME = { ar: "كوبون نور", en: "Couponeta" };
 // ثابت واحد هنا بدل تكراره حرفيًا بأكثر من مكان جوا layout.tsx.
 export const GA_MEASUREMENT_ID = "G-H89G3P8BY4";
 
+// نسخة صورة المشاركة الافتراضية (src/app/opengraph-image.tsx) — واتساب يحفظ الصورة حسب الرابط.
+export const SITE_SHARE_IMAGE_VERSION = 2;
+
 // نسخة تصميم صور الكوبون المولّدة (opengraph-image + card-image). next/og
 // بيرجّع Cache-Control: public, immutable, max-age=31536000 — فالمتصفحات
 // وGoogle Images ومنصات السوشال بتحتفظ بالصورة سنة كاملة حسب الرابط.
@@ -386,7 +389,7 @@ export function buildMetadata({
   // own image lost og:image/twitter:image entirely. Fall back to the site's
   // default OG image (src/app/opengraph-image.tsx). Pages that pass ogImage
   // (stores, coupon hubs, articles) are unchanged.
-  ogImage = ogImage || `${SITE_URL}/opengraph-image`;
+  ogImage = ogImage || `${SITE_URL}/opengraph-image?v=${SITE_SHARE_IMAGE_VERSION}`;
 
   return {
     title,
