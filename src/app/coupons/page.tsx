@@ -7,6 +7,7 @@ import { getTranslator } from "@/lib/i18n";
 import { buildMetadata, collectionPageJsonLd, SITE_URL } from "@/lib/seo";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
+import { PageBand } from "@/components/public/PageBand";
 import { CouponsExplorer } from "@/components/public/CouponsExplorer";
 import {
   COUPONS_PAGE_SIZE,
@@ -166,17 +167,14 @@ export default async function CouponsPage({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collection) }} />
       )}
       <SiteHeader locale={locale} />
-      <main className="max-w-container mx-auto px-5 py-9">
+      <main>
         {/* Paginated pages get their own H1 so /coupons?page=N isn't a duplicate of page 1 (SF audit). */}
-        <h1 className="text-2xl mb-1.5">
-          {t("nav.coupons")}
-          {!initialQuery && currentPage > 1 ? ` — صفحة ${currentPage}` : ""}
-        </h1>
-        <p className="text-ink-muted text-sm mb-6">
+        <PageBand title={<>{t("nav.coupons")}{!initialQuery && currentPage > 1 ? ` — صفحة ${currentPage}` : ""}</>}>
           {!initialQuery && currentPage > 1
             ? `صفحة ${currentPage} من ${totalPages} من قائمة أكواد الخصم والعروض`
             : "تصفح جميع أكواد الخصم والعروض"}
-        </p>
+        </PageBand>
+        <div className="mx-auto max-w-container px-5 py-9 md:py-12">
         <CouponsExplorer
           initialCoupons={initialCoupons}
           initialQuery={initialQuery}
@@ -184,6 +182,7 @@ export default async function CouponsPage({
           page={currentPage}
           totalPages={totalPages}
         />
+        </div>
       </main>
       <SiteFooter locale={locale} />
     </>
