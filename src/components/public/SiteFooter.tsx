@@ -44,7 +44,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
   return (
     <>
       <ScrollToTopButton />
-      <footer className="mt-10 border-t border-transparent bg-accent dark:border-border dark:bg-surface pt-12 pb-8 text-white/80 md:pt-16 md:pb-10">
+      <footer className="mt-10 bg-accent pt-12 pb-8 text-white/80 md:pt-16 md:pb-10">
         <div className="max-w-container mx-auto px-5 md:px-8">
           {/* البراند صف كامل مستقل بكل المقاسات، والأعمدة الثلاثة الروابط
               جنب بعض من الموبايل (grid-cols-3) عشان الفوتر ما يطول عموديًا —
