@@ -21,7 +21,7 @@ interface HubCodeActionsProps {
 
 /**
  * The code as a tear-off ticket (same shape as the homepage tickets): the code
- * sits in a dashed frame and the burgundy stub copies it. After copying, the
+ * sits on a quiet plate and the burgundy stub copies it. After copying, the
  * stub turns into "تم النسخ" and a "go to store" link appears under the ticket.
  * A deal without a code shows the store link straight away.
  */
@@ -31,9 +31,9 @@ export function HubCodeActions({ couponId, code, storeName, href, children, larg
   const boxRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
 
-  const maxSize = large ? 50 : 34;
+  const maxSize = large ? 34 : 26;
   // Close to the fitted size on the server, so the code does not jump on load.
-  const startSize = trimmed ? Math.max(13, Math.min(maxSize, Math.floor(156 / (trimmed.length * 0.8)))) : maxSize;
+  const startSize = trimmed ? Math.max(13, Math.min(maxSize, Math.floor(156 / (trimmed.length * 0.74)))) : maxSize;
 
   // Long codes shrink to fit on one line instead of being cut ("DGK08…").
   useLayoutEffect(() => {
@@ -42,11 +42,11 @@ export function HubCodeActions({ couponId, code, storeName, href, children, larg
     if (!box || !text) return;
     const fit = () => {
       let size = maxSize;
-      let spacing = 0.12;
+      let spacing = 0.05;
       text.style.fontSize = `${size}px`;
       text.style.letterSpacing = `${spacing}em`;
-      while (size > 13 && text.scrollWidth > box.clientWidth) {
-        if (spacing > 0.04) spacing = Math.max(0.04, spacing - 0.04);
+      while (size > 11 && text.scrollWidth > box.clientWidth) {
+        if (spacing > 0) spacing = 0;
         else size -= 1;
         text.style.fontSize = `${size}px`;
         text.style.letterSpacing = `${spacing}em`;
@@ -91,9 +91,9 @@ export function HubCodeActions({ couponId, code, storeName, href, children, larg
           <div className="ticket ticket-hub flex rounded-md bg-surface">
             <div className={`min-w-0 flex-1 ps-5 pe-[18px] md:ps-7 md:pe-8 ${large ? "py-5 md:py-7" : "py-4 md:py-5"}`}>
               {children}
-              <div className={`mt-3.5 flex items-center justify-center rounded-sm border-2 border-dashed border-accent bg-accent-soft px-3 ${large ? "h-[84px]" : "h-[60px]"}`}>
+              <div className={`flex items-center rounded-sm bg-surface-alt px-3 ${large ? "mt-3.5 h-[62px] md:h-[72px]" : "mt-3 h-[52px]"}`}>
                 <div ref={boxRef} className="flex min-w-0 flex-1 items-center justify-center overflow-hidden">
-                  <span ref={textRef} dir="ltr" style={{ fontSize: startSize, letterSpacing: "0.12em" }} className="select-all whitespace-nowrap font-code font-bold leading-none text-accent">
+                  <span ref={textRef} dir="ltr" style={{ fontSize: startSize, letterSpacing: "0.05em" }} className="select-all whitespace-nowrap font-display font-extrabold leading-tight text-primary">
                     {trimmed}
                   </span>
                 </div>
