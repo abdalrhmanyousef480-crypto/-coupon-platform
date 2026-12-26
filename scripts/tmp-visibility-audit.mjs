@@ -1,13 +1,11 @@
-import { chromium } from "playwright";
-const b = await chromium.launch();
-for (const [u, w] of [["/", 390], ["/", 1366], ["/store/iherb", 390], ["/stores", 390], ["/blog", 390]]) {
-  const c = await b.newContext({ viewport: { width: w, height: 800 }, colorScheme: "dark" }); const g = await c.newPage();
-  const bad = []; g.on("pageerror", e => bad.push("ERR " + e.message.slice(0, 150))); g.on("response", r => { if (r.status() >= 400) bad.push(r.status() + " " + r.url().slice(0, 140)); });
-  await g.goto("https://www.couponsnoor.com" + u + "?v=" + Date.now(), { waitUntil: "load" }); await g.waitForTimeout(1200);
-  const armed = await g.evaluate(() => document.querySelectorAll('[data-state="waiting"]').length);
-  for (let i = 0; i < 16; i++) { await g.mouse.wheel(0, 450); await g.waitForTimeout(250); }
-  await g.waitForTimeout(2000);
-  console.log("RES", u, w, "armed", armed, JSON.stringify(await g.evaluate(() => ({ left: document.querySelectorAll('[data-state]').length, sw: document.documentElement.scrollWidth, dark: document.documentElement.classList.contains("dark"), accent: getComputedStyle(document.documentElement).getPropertyValue("--c-accent"), footer: getComputedStyle(document.querySelector("footer")).backgroundColor, h1: document.querySelector("h1")?.textContent, threads: document.querySelectorAll('[data-reveal="thread"]').length, broken: [...document.images].filter(i => i.complete && !i.naturalWidth).length }))), "BAD", JSON.stringify(bad));
-  await c.close();
+import { execSync } from "child_process"; execSync("npx playwright install --with-deps webkit", { stdio: "ignore" }); execSync("npm i pngjs", { stdio: "ignore" });
+const { webkit, devices } = await import("playwright"); const { PNG } = (await import("pngjs")).default;
+const b = await webkit.launch();
+const top = (buf) => { const p = PNG.sync.read(buf), m = {}; for (let i = 0; i < p.data.length; i += 16) { const k = [p.data[i], p.data[i + 1], p.data[i + 2]].join(","); m[k] = (m[k] || 0) + 1; } return Object.entries(m).sort((a, c) => c[1] - a[1]).slice(0, 2).map(x => x[0]); };
+for (const u of ["/", "/stores", "/store/iherb"]) for (const dark of [0, 1]) {
+  const c = await b.newContext({ ...devices["iPhone 15"], colorScheme: "dark" }); const g = await c.newPage(); await g.goto("https://www.couponsnoor.com" + u); await g.waitForTimeout(1500);
+  if (dark) await g.evaluate(() => document.documentElement.classList.add("dark"));
+  const o = {}; for (const [n, s] of [["hero", ".hero-paper"], ["ribbon", ".ribbon"], ["stub", ".ticket-stub"], ["btn", ".btn-primary"], ["footer", "footer"]]) { const l = g.locator(s).first(); if (await l.count()) { await l.scrollIntoViewIfNeeded().catch(() => {}); await g.waitForTimeout(1500); const css = await l.evaluate(e => getComputedStyle(e).backgroundColor); const px = await l.screenshot({ timeout: 8000 }).then(top).catch(() => "?"); o[n] = css + " px " + px; } }
+  console.log("RES", u, dark ? "dark" : "light", JSON.stringify(o)); await c.close();
 }
 await b.close();
