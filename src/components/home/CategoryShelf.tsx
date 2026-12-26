@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { storeHubPath } from "@/lib/store-hub";
 import type { ShelfStore } from "@/lib/category-shelves";
 import { StoreLogo } from "@/components/ui/StoreLogo";
 
-/** One category as a shop shelf: store logos stand on the plank, the coupon count is its price sticker. */
+/** One category as a shop shelf: store logos stand on the plank, the coupon count is its price sticker.
+ *  The whole shelf opens the category page; the logos are not links (owner decision, 26 Dec 2026). */
 export function CategoryShelf({ category, count, stores }: {
   category: { slug: string; nameAr: string };
   count: number;
@@ -14,16 +14,16 @@ export function CategoryShelf({ category, count, stores }: {
   const row = stores.length === 3 ? [stores[1], stores[0], stores[2]] : stores;
   const tall = stores[0]?.id;
   return (
-    <li className="flex flex-col text-center">
+    <li className="group relative flex flex-col text-center">
       <div className="flex h-[62px] items-end justify-center gap-1.5 md:h-[92px] md:gap-2.5">
         {row.map((store) => (
-          <Link key={store.id} href={storeHubPath(store)} prefetch={false}
-            className={cn("min-w-0 transition-transform duration-200 hover:-translate-y-1", store.id === tall ? "w-[58px] md:w-[88px]" : "w-[48px] md:w-[70px]")}>
+          <div key={store.id}
+            className={cn("min-w-0", store.id === tall ? "w-[58px] md:w-[88px]" : "w-[48px] md:w-[70px]")}>
             <StoreLogo name={store.name} logoUrl={store.logoUrl} size={85} className="aspect-square w-full rounded-t-sm ring-1 ring-border" />
-          </Link>
+          </div>
         ))}
       </div>
-      <Link href={`/category/${category.slug}`} prefetch={false} className="group block">
+      <Link href={`/category/${category.slug}`} prefetch={false} className="block after:absolute after:inset-0 after:z-20">
         <span className="relative block h-[11px] rounded-sm bg-primary shadow-md">
           <span aria-hidden="true" className="absolute start-4 top-full h-4 w-1.5 rounded-b-sm bg-primary" />
           <span aria-hidden="true" className="absolute end-4 top-full h-4 w-1.5 rounded-b-sm bg-primary" />
