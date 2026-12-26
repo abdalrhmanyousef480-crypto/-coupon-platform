@@ -9,7 +9,7 @@ import { HomeArticle } from "@/components/home/HomeArticle";
 import { RevealOnScroll } from "@/components/home/RevealOnScroll";
 import { StoreTag } from "@/components/home/StoreTag";
 import { TagRail } from "@/components/home/TagRail";
-import { Thread } from "@/components/home/Thread";
+import { RibbonTitle } from "@/components/home/RibbonTitle";
 import { HeroSearch } from "@/components/public/HeroSearch";
 import { storesForCategoryShelves } from "@/lib/category-shelves";
 import { countCouponsByCategory } from "@/lib/category-coupons";
@@ -102,8 +102,8 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="mx-auto flex max-w-container items-baseline justify-between gap-4 px-5 pb-4">
-            <h2 className="text-[26px] font-extrabold md:text-[34px]">{t("section.popularStores")}</h2>
+          <div className="mx-auto flex max-w-container items-center justify-between gap-4 px-5 pb-4">
+            <RibbonTitle>{t("section.popularStores")}</RibbonTitle>
             <Link href="/stores" className="shrink-0 font-bold text-accent underline underline-offset-[6px]">{t("viewAll")}</Link>
           </div>
           <TagRail count={popularStores.length}>
@@ -170,11 +170,8 @@ function Section({
   return (
     <section className={cn("overflow-x-clip py-14 md:py-16", className)}>
       <div className="mx-auto max-w-container px-5">
-        <div className="mb-7 flex items-baseline justify-between gap-4 md:mb-9">
-          <div>
-            <h2 className="text-[min(6.4vw,26px)] font-extrabold leading-tight md:text-[34px]">{title}</h2>
-            <Thread />
-          </div>
+        <div className="mb-7 flex items-center justify-between gap-2 sm:gap-4 md:mb-9">
+          <RibbonTitle>{title}</RibbonTitle>
           <Link href={href} className="shrink-0 font-bold text-accent underline underline-offset-[6px]">{linkLabel}</Link>
         </div>
         {children}
